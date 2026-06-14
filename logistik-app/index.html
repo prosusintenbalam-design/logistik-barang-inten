@@ -1,0 +1,2854 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title id="app-meta-title">Sistem Logistik Datang Barang - Pusat</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter, Poppins, Roboto, Montserrat, Nunito, Fira Code -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Nunito:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for beautiful charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Hide scrollbars but keep functionality */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        /* Safe Area padding for iOS devices with notch */
+        .pb-safe {
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        .pt-safe {
+            padding-top: env(safe-area-inset-top, 0px);
+        }
+
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            #app-body > *:not(#modal-surat-jalan) {
+                display: none !important;
+            }
+            #modal-surat-jalan {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                height: auto !important;
+                background: transparent !important;
+                backdrop-filter: none !important;
+                padding: 0 !important;
+                display: block !important;
+                z-index: auto !important;
+            }
+            #modal-surat-jalan .bg-white {
+                box-shadow: none !important;
+                border: none !important;
+                max-width: 100% !important;
+                max-height: 100% !important;
+            }
+            #modal-surat-jalan .no-print-header, 
+            #modal-surat-jalan .no-print-footer {
+                display: none !important;
+            }
+            #modal-surat-jalan .p-6 {
+                padding: 0 !important;
+                background: white !important;
+            }
+            #surat-jalan-paper {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 10px !important;
+                width: 100% !important;
+            }
+        }
+    </style>
+</head>
+<body id="app-body" class="h-full text-slate-800 flex flex-col overflow-hidden font-['Inter'] transition-all duration-300 pt-safe pb-safe">
+
+    <!-- Screen Screen Pengunci Password -->
+    <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-indigo-900 via-slate-900 to-emerald-900 p-4 transition-all duration-500">
+        <div class="w-full max-w-md bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-8 shadow-2xl text-center relative overflow-hidden">
+            <!-- Decorative Light Effects -->
+            <div class="absolute -top-10 -right-10 w-40 h-40 bg-indigo-500/30 rounded-full blur-2xl"></div>
+            <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-emerald-500/20 rounded-full blur-2xl"></div>
+
+            <div class="relative z-10">
+                <!-- App Icon -->
+                <div id="login-brand-wrapper" class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-tr from-indigo-500 to-emerald-400 rounded-2xl shadow-lg mb-6 transform hover:scale-105 transition-transform overflow-hidden">
+                    <i id="login-brand-icon" class="fa-solid fa-boxes-stacked text-white text-4xl"></i>
+                </div>
+                
+                <h1 id="login-app-title" class="text-2xl font-bold text-white tracking-tight mb-1 uppercase">LOGISTIK HUB PUSAT</h1>
+                <p class="text-slate-300 text-sm mb-4">Aplikasi Kelola Barang & Distribusi Cabang</p>
+                
+                <!-- Password Alert Box -->
+                <div id="login-alert" class="hidden mb-4 p-3 bg-red-500/20 border border-red-500/50 rounded-xl text-red-200 text-sm">
+                    <i class="fa-solid fa-triangle-exclamation mr-1"></i> Kata sandi salah. Silakan coba lagi!
+                </div>
+
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div class="text-left">
+                        <label for="password-input" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Password Akses Sistem</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                <i class="fa-solid fa-lock"></i>
+                            </span>
+                            <input 
+                                type="password" 
+                                id="password-input" 
+                                required
+                                placeholder="Masukkan password..." 
+                                class="w-full bg-white/10 border border-white/10 rounded-2xl py-3.5 pl-10 pr-4 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition-all text-base"
+                            >
+                        </div>
+                    </div>
+                    
+                    <button 
+                        type="submit" 
+                        class="w-full bg-gradient-to-r from-emerald-500 to-indigo-600 text-white font-semibold py-3.5 px-4 rounded-2xl hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-emerald-900/40 text-base"
+                    >
+                        Masuk Dashboard <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Dialog / Toast System for notifications -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3 pointer-events-none max-w-full px-4"></div>
+
+    <!-- Main Application Container -->
+    <div id="app-container" class="hidden h-full flex flex-col md:flex-row overflow-hidden bg-slate-900">
+        
+        <!-- Mobile Sidebar Slide-In Backdrop Overlay -->
+        <div id="sidebar-overlay" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-black/60 z-40 hidden md:hidden transition-opacity duration-300 opacity-0"></div>
+
+        <!-- Sidebar Navigation Drawer (Sliding on mobile, static on desktop) -->
+        <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-slate-950 text-slate-200 flex flex-col flex-shrink-0 border-r border-slate-800 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-300 ease-in-out">
+            <!-- Sidebar Header -->
+            <div class="p-5 flex items-center justify-between border-b border-slate-800">
+                <div class="flex items-center space-x-3">
+                    <div id="sidebar-brand-wrapper" class="w-10 h-10 bg-gradient-to-tr from-indigo-500 to-emerald-400 rounded-xl flex items-center justify-center shadow-md overflow-hidden">
+                        <i id="sidebar-brand-icon" class="fa-solid fa-cubes text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 id="sidebar-app-title" class="font-bold text-sm tracking-wide text-white uppercase truncate max-w-[130px]">LOGISTIK HUB</h2>
+                        <span class="text-xs text-emerald-400 font-medium flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>Pusat Utama</span>
+                    </div>
+                </div>
+                <!-- Close drawer button for mobile view only -->
+                <button onclick="toggleMobileSidebar()" class="md:hidden text-slate-400 hover:text-red-400 transition-colors">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Profile Overview -->
+            <div class="px-4 py-3 border-b border-slate-900 bg-slate-900/40">
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center text-indigo-400 font-bold border border-slate-700">
+                        A
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400">Masuk sebagai</p>
+                        <p class="text-sm font-semibold text-slate-200">Administrator</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar Menu Items -->
+            <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto no-scrollbar">
+                <p class="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">Utama</p>
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center space-x-3 px-4 py-3.5 rounded-xl text-sm font-medium transition-all bg-indigo-600 text-white active:scale-95">
+                    <i class="fa-solid fa-chart-pie w-5"></i>
+                    <span>Dashboard</span>
+                </button>
+
+                <p class="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-6 mb-2">Manajemen Stok</p>
+                <button onclick="switchTab('barang-masuk')" id="nav-barang-masuk" class="nav-btn w-full flex items-center space-x-3 px-4 py-3.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-900 transition-all active:scale-95">
+                    <i class="fa-solid fa-file-import w-5"></i>
+                    <span>Tanggal Masuk / Rincian</span>
+                </button>
+
+                <button onclick="switchTab('distribusi')" id="nav-distribusi" class="nav-btn w-full flex items-center space-x-3 px-4 py-3.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-900 transition-all active:scale-95">
+                    <i class="fa-solid fa-truck-ramp-box w-5"></i>
+                    <span>Tanggal Keluar / Cabang</span>
+                </button>
+
+                <button onclick="switchTab('sisa-stok')" id="nav-sisa-stok" class="nav-btn w-full flex items-center space-x-3 px-4 py-3.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-900 transition-all active:scale-95">
+                    <i class="fa-solid fa-boxes-packing w-5"></i>
+                    <span>Sisa Barang di Pusat</span>
+                </button>
+
+                <p class="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-6 mb-2">Info & Catatan</p>
+                <button onclick="switchTab('keterangan')" id="nav-keterangan" class="nav-btn w-full flex items-center space-x-3 px-4 py-3.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-900 transition-all active:scale-95">
+                    <i class="fa-solid fa-clipboard-list w-5"></i>
+                    <span>Keterangan Tambahan</span>
+                </button>
+
+                <p class="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-6 mb-2">Konfigurasi</p>
+                <button onclick="switchTab('pengaturan')" id="nav-pengaturan" class="nav-btn w-full flex items-center space-x-3 px-4 py-3.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-900 transition-all active:scale-95">
+                    <i class="fa-solid fa-gears w-5"></i>
+                    <span>Pengaturan & Cabang</span>
+                </button>
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="p-4 border-t border-slate-800 bg-slate-950">
+                <button onclick="handleLogout()" class="w-full flex items-center justify-center space-x-2 py-3 px-4 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 rounded-xl text-sm font-medium transition-all active:scale-95">
+                    <i class="fa-solid fa-power-off"></i>
+                    <span>Keluar Aplikasi</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Content Wrapper -->
+        <main class="flex-1 flex flex-col overflow-hidden bg-slate-100">
+            <!-- Mobile Top Header -->
+            <header class="md:hidden bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between border-b border-slate-800 z-30">
+                <div class="flex items-center space-x-3">
+                    <button onclick="toggleMobileSidebar()" class="text-slate-300 hover:text-white focus:outline-none p-1" aria-label="Open sidebar menu">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                    <div id="mobile-brand-wrapper" class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center overflow-hidden">
+                        <i id="mobile-brand-icon" class="fa-solid fa-cubes text-white text-sm"></i>
+                    </div>
+                    <span id="mobile-app-title" class="font-bold text-sm tracking-wide uppercase truncate max-w-[130px]">LOGISTIK HUB</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2.5 py-1 rounded-full border border-emerald-500/30 font-semibold">Admin</span>
+                </div>
+            </header>
+
+            <!-- Sticky Global Filtering Header -->
+            <div class="bg-white border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm z-10">
+                <div class="flex items-center space-x-3 w-full sm:w-auto">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest"><i class="fa-solid fa-filter text-indigo-500 mr-1.5"></i>Periode Tahun:</span>
+                    <select id="global-tahun-select" onchange="changeGlobalYear()" class="bg-indigo-50 border border-indigo-200 text-indigo-700 font-extrabold text-base rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all cursor-pointer">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+                <div class="flex items-center space-x-3 w-full sm:w-auto justify-end">
+                    <!-- Dynamic Sync Status Badge -->
+                    <span id="sync-status-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200 uppercase tracking-wider">
+                        <i class="fa-solid fa-cloud-slash mr-1"></i> Mode Lokal
+                    </span>
+                    <div class="bg-slate-50 text-slate-600 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-day text-indigo-500"></i>
+                        <span id="live-clock">Memuat Waktu...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scrollable Content Area -->
+            <div class="flex-1 overflow-y-auto p-4 md:p-8 no-scrollbar pb-safe">
+
+                <!-- TAB 1: DASHBOARD -->
+                <section id="tab-dashboard" class="tab-content space-y-6">
+                    <!-- Dashboard Banner Card -->
+                    <div id="dashboard-banner" class="relative rounded-3xl p-6 md:p-8 text-white overflow-hidden shadow-md bg-gradient-to-r from-indigo-900 to-slate-900 transition-all duration-500">
+                        <div class="absolute -right-10 -top-10 w-40 h-40 bg-white/10 rounded-full blur-2xl"></div>
+                        <div class="absolute -right-20 -bottom-20 w-60 h-60 bg-white/5 rounded-full blur-3xl"></div>
+                        <div id="dashboard-banner-image" class="absolute inset-0 bg-cover bg-center mix-blend-overlay opacity-40 transition-all duration-500" style="display: none;"></div>
+                        
+                        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div>
+                                <span class="text-xs font-bold tracking-widest uppercase bg-white/20 px-3 py-1 rounded-full backdrop-blur-sm">Logistik Hub Sentral</span>
+                                <h1 id="banner-app-title" class="text-2xl md:text-3xl font-black mt-2 tracking-tight uppercase">LOGISTIK HUB PUSAT</h1>
+                                <p class="text-sm text-indigo-100/85 mt-1 max-w-xl">Selamat datang kembali di pusat kendali distribusi logistik. Semua data stok, pengiriman cabang, dan verifikasi periode terpantau secara real-time.</p>
+                            </div>
+                            <div class="flex items-center gap-2 bg-black/20 backdrop-blur-md p-3.5 rounded-2xl border border-white/10 w-fit self-start md:self-auto shadow-inner">
+                                <i class="fa-solid fa-warehouse text-2xl text-emerald-400"></i>
+                                <div>
+                                    <p class="text-[10px] uppercase font-bold text-slate-300">Stok Pusat Aktif</p>
+                                    <p id="banner-sisa-stok" class="text-lg font-black text-white">0 Unit</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statistics Grid Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- Stat 1: Total Masuk -->
+                        <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Barang Masuk</p>
+                                <h3 id="stat-total-masuk" class="text-3xl font-extrabold text-slate-900 mt-2">0</h3>
+                                <p class="text-xs text-indigo-500 mt-1 font-medium"><i class="fa-solid fa-arrow-trend-up"></i> Terintegrasi</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-500 text-xl">
+                                <i class="fa-solid fa-circle-arrow-down"></i>
+                            </div>
+                        </div>
+
+                        <!-- Stat 2: Total Keluar -->
+                        <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Terkirim ke Cabang</p>
+                                <h3 id="stat-total-keluar" class="text-3xl font-extrabold text-slate-900 mt-2">0</h3>
+                                <p class="text-xs text-emerald-500 mt-1 font-medium"><i class="fa-solid fa-truck-fast"></i> Aktif</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-500 text-xl">
+                                <i class="fa-solid fa-circle-arrow-up"></i>
+                            </div>
+                        </div>
+
+                        <!-- Stat 3: Sisa Stok Pusat -->
+                        <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Sisa Barang di Pusat</p>
+                                <h3 id="stat-sisa-pusat" class="text-3xl font-extrabold text-indigo-900 mt-2">0</h3>
+                                <p class="text-xs text-amber-500 mt-1 font-medium"><i class="fa-solid fa-warehouse"></i> Stok Gudang</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-indigo-50/70 flex items-center justify-center text-indigo-700 text-xl">
+                                <i class="fa-solid fa-warehouse"></i>
+                            </div>
+                        </div>
+
+                        <!-- Stat 4: Distribusi Cabang -->
+                        <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Jumlah Cabang</p>
+                                <h3 id="stat-cabang-count" class="text-3xl font-extrabold text-slate-900 mt-2">0</h3>
+                                <p id="stat-cabang-list-preview" class="text-xs text-slate-500 mt-1 truncate max-w-[180px] font-medium">-</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-500 text-xl">
+                                <i class="fa-solid fa-shop"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visual Dashboard Split (Chart + Recent Activity) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Chart Card -->
+                        <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm lg:col-span-2 flex flex-col justify-between">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-lg">Distribusi Barang per Cabang</h4>
+                                    <p class="text-xs text-slate-400">Perbandingan kuantitas pengiriman ke seluruh cabang terdaftar</p>
+                                </div>
+                                <span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">Live</span>
+                            </div>
+                            <!-- Canvas Container -->
+                            <div class="relative h-64 w-full flex items-center justify-center">
+                                <canvas id="distributionChart"></canvas>
+                                <div id="chart-placeholder" class="absolute inset-0 flex flex-col items-center justify-center bg-white rounded-2xl hidden z-10">
+                                    <i class="fa-solid fa-chart-pie text-slate-200 text-5xl mb-3"></i>
+                                    <p class="text-sm font-bold text-slate-600">Belum Ada Distribusi Barang</p>
+                                    <p class="text-xs text-slate-400 mt-1 px-4 text-center">Silakan kirim barang ke cabang di menu Tanggal Keluar untuk mengisi data.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Status & Alokasi Cabang -->
+                        <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-lg mb-4">Status & Alokasi Cabang</h4>
+                                <div id="dashboard-branch-status-list" class="space-y-4 max-h-64 overflow-y-auto pr-1 no-scrollbar">
+                                    <!-- Dynamic branches status lists -->
+                                </div>
+                            </div>
+                            <div class="mt-4 pt-4 border-t border-slate-100 text-center">
+                                <p class="text-xs text-slate-400">Cabang dapat ditambahkan secara fleksibel melalui Pengaturan.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: TANGGAL MASUK BARANG & RINCIAN BARANG -->
+                <section id="tab-barang-masuk" class="tab-content hidden space-y-6">
+                    <div>
+                        <h1 class="text-2xl font-bold text-slate-900">Input & Rincian Barang Masuk</h1>
+                        <p class="text-sm text-slate-500 mt-1">Gunakan formulir ini untuk menambah inventaris logistik yang masuk ke gudang pusat.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Form Input Barang Masuk -->
+                        <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm h-fit">
+                            <h3 class="font-bold text-slate-800 text-lg mb-4 flex items-center">
+                                <i class="fa-solid fa-circle-plus text-indigo-500 mr-2"></i> Form Barang Masuk
+                            </h3>
+                            <form id="form-barang-masuk" onsubmit="saveBarangMasuk(event)" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Tanggal Masuk</label>
+                                    <input type="date" id="in-tanggal" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-base">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Nama Barang / SKU</label>
+                                    <input type="text" id="in-nama" required placeholder="Contoh: AC Sharp 1 PK, Kulkas LG" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-base font-semibold">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-1.5">
+                                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Kategori</label>
+                                            <button type="button" onclick="switchTab('pengaturan'); setTimeout(() => { document.getElementById('settings-categories-card').scrollIntoView({behavior: 'smooth'}); }, 150);" class="text-[10px] font-bold text-indigo-600 hover:underline">
+                                                <i class="fa-solid fa-gear"></i> Kelola
+                                            </button>
+                                        </div>
+                                        <select id="in-kategori-select" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-base cursor-pointer">
+                                            <!-- Populated dynamically -->
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Jumlah (Unit)</label>
+                                        <input type="number" id="in-jumlah" required min="1" placeholder="0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-base font-bold text-slate-900">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Keterangan / Catatan Fisik</label>
+                                    <textarea id="in-keterangan" rows="3" placeholder="Contoh: Kondisi kardus bagus, segel utuh." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-base"></textarea>
+                                </div>
+                                <button type="submit" class="w-full bg-indigo-600 text-white font-semibold py-3.5 px-4 rounded-xl hover:bg-indigo-700 transition-colors shadow-md flex items-center justify-center space-x-2 active:scale-95 text-base">
+                                    <i class="fa-solid fa-arrow-down-long"></i>
+                                    <span>Simpan Barang Masuk</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Tabel Detail / Rincian Barang Masuk -->
+                        <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm lg:col-span-2 flex flex-col justify-between">
+                            <div>
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                                    <h3 class="font-bold text-slate-800 text-lg">Rincian Riwayat Barang Masuk</h3>
+                                    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                                        <!-- Month Filter Dropdown -->
+                                        <select id="month-masuk-select" onchange="filterBarangMasukTable()" class="bg-slate-50 border border-slate-200 text-slate-700 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+                                            <option value="all">Semua Bulan</option>
+                                            <option value="01">Januari</option>
+                                            <option value="02">Februari</option>
+                                            <option value="03">Maret</option>
+                                            <option value="04">April</option>
+                                            <option value="05">Mei</option>
+                                            <option value="06">Juni</option>
+                                            <option value="07">Juli</option>
+                                            <option value="08">Agustus</option>
+                                            <option value="09">September</option>
+                                            <option value="10">Oktober</option>
+                                            <option value="11">November</option>
+                                            <option value="12">Desember</option>
+                                        </select>
+                                        <div class="relative flex-1 sm:w-48">
+                                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                                            </span>
+                                            <input 
+                                                type="text" 
+                                                id="search-masuk" 
+                                                oninput="filterBarangMasukTable()"
+                                                placeholder="Cari rincian barang..." 
+                                                class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 pl-9 pr-4 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Responsive Table Container -->
+                                <div class="overflow-x-auto border border-slate-100 rounded-2xl">
+                                    <table class="w-full text-left border-collapse">
+                                        <thead>
+                                            <tr class="bg-slate-50 text-slate-400 text-[10px] font-bold uppercase tracking-wider border-b border-slate-100">
+                                                <th class="p-4">Tanggal Masuk</th>
+                                                <th class="p-4">Rincian Barang</th>
+                                                <th class="p-4 text-right">Qty</th>
+                                                <th class="p-4">Keterangan</th>
+                                                <th class="p-4 text-center">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="table-barang-masuk-body" class="divide-y divide-slate-100 text-xs">
+                                            <!-- Dynamic Rows go here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 3: TANGGAL KELUAR BARANG & NAMA CABANG -->
+                <section id="tab-distribusi" class="tab-content hidden space-y-6">
+                    <div>
+                        <h1 class="text-2xl font-bold text-slate-900">Distribusi Keluar & Pengiriman Cabang</h1>
+                        <p class="text-sm text-slate-500 mt-1">Gunakan formulir di bawah untuk merancang daftar barang, lalu kirimkan semuanya sekaligus ke cabang tujuan.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Form Distribusi Keluar (Multi-Item Shipment Planner) -->
+                        <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm h-fit space-y-4">
+                            <h3 class="font-bold text-slate-800 text-lg flex items-center">
+                                <i class="fa-solid fa-truck-fast text-emerald-500 mr-2"></i> Perancang Pengiriman
+                            </h3>
+                            
+                            <!-- Bagian Menambah Barang Ke Antrean Sementara -->
+                            <div class="bg-indigo-50/50 p-4 rounded-2xl border border-indigo-100/50 space-y-3">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-cart-plus"></i> 1. Tambah Barang Ke Antrean
+                                </h4>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pilih Barang dari Gudang</label>
+                                    <select id="out-nama-select" onchange="updateMaxStokLabel()" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-base cursor-pointer">
+                                        <option value="" disabled selected>-- Pilih Barang --</option>
+                                        <!-- Dynamically Populated -->
+                                    </select>
+                                    <span id="label-max-stok" class="text-slate-400 text-[10px] mt-1 block font-medium">Pilih barang untuk melihat sisa stok pusat.</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 items-end">
+                                    <div class="col-span-2">
+                                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Jumlah</label>
+                                        <input type="number" id="out-jumlah" min="1" placeholder="0" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-base font-bold">
+                                    </div>
+                                    <div>
+                                        <button type="button" onclick="addToCart()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-2 rounded-xl transition-colors shadow-sm flex items-center justify-center space-x-1 text-xs h-[42px] active:scale-95">
+                                            <i class="fa-solid fa-plus text-[10px]"></i>
+                                            <span>Tambah</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Form Konfirmasi Cabang & Pengiriman -->
+                            <form id="form-barang-keluar" onsubmit="saveBarangKeluar(event)" class="space-y-4">
+                                <div class="space-y-2">
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Daftar Antrean Pengiriman:</label>
+                                    <div id="temp-cart-list" class="max-h-48 overflow-y-auto space-y-2 pr-1 no-scrollbar">
+                                        <!-- Dynamic Temp Items render here -->
+                                    </div>
+                                </div>
+
+                                <div class="border-t border-slate-100 pt-4 space-y-3">
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-950 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-clipboard-check"></i> 2. Konfirmasi & Tujuan
+                                    </h4>
+                                    <div>
+                                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Tanggal Keluar</label>
+                                        <input type="date" id="out-tanggal" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-base">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Cabang Penerima</label>
+                                        <select id="out-cabang" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-base cursor-pointer">
+                                            <!-- Dynamically populated -->
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Keterangan / Memo Jalan</label>
+                                        <textarea id="out-keterangan" rows="2" placeholder="Contoh: Ekspedisi J&T Cargo, No Resi, Nama Driver." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-base"></textarea>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="w-full bg-emerald-600 text-white font-semibold py-3.5 px-4 rounded-xl hover:bg-emerald-700 transition-colors shadow-md flex items-center justify-center space-x-2 active:scale-95 text-base">
+                                    <i class="fa-solid fa-truck-arrow-right"></i>
+                                    <span>Kirim ke Cabang</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Tabel Pengiriman Logistik -->
+                        <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm lg:col-span-2 flex flex-col justify-between">
+                            <div>
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                                    <h3 class="font-bold text-slate-800 text-lg">Riwayat Tanggal Keluar & Cabang</h3>
+                                    <div class="relative w-full sm:w-60">
+                                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                                        </span>
+                                        <input 
+                                            type="text" 
+                                            id="search-keluar" 
+                                            oninput="filterBarangKeluarTable()"
+                                            placeholder="Cari riwayat cabang..." 
+                                            class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 pl-9 pr-4 text-base focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                        >
+                                    </div>
+                                </div>
+
+                                <!-- Responsive Table Container -->
+                                <div class="overflow-x-auto border border-slate-100 rounded-2xl">
+                                    <table class="w-full text-left border-collapse">
+                                        <thead>
+                                            <tr class="bg-slate-50 text-slate-400 text-[10px] font-bold uppercase tracking-wider border-b border-slate-100">
+                                                <th class="p-4">Tanggal Keluar</th>
+                                                <th class="p-4">Rincian Barang Sentral</th>
+                                                <th class="p-4">Cabang Tujuan</th>
+                                                <th class="p-4 text-right">Total Qty</th>
+                                                <th class="p-4">Keterangan</th>
+                                                <th class="p-4 text-center">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="table-barang-keluar-body" class="divide-y divide-slate-100 text-xs">
+                                            <!-- Dynamic Rows go here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 4: SISA BARANG DI PUSAT -->
+                <section id="tab-sisa-stok" class="tab-content hidden space-y-6">
+                    <div>
+                        <h1 class="text-2xl font-bold text-slate-900">Sisa Barang di Pusat (Stok Gudang)</h1>
+                        <p class="text-sm text-slate-500 mt-1">Laporan inventaris real-time yang menghitung sisa barang berdasarkan periode tahun terpilih.</p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-lg">Lembar Kontrol Stok Pusat</h3>
+                                <p class="text-xs text-slate-400">Total Stok = Total Masuk - Total Keluar pada Periode Terpilih</p>
+                            </div>
+                            <button onclick="exportToCSV()" class="bg-indigo-50 border border-indigo-100 text-indigo-600 hover:bg-indigo-100 font-semibold py-2.5 px-4 rounded-xl text-xs flex items-center space-x-2 transition-all active:scale-95">
+                                <i class="fa-solid fa-file-csv text-sm"></i>
+                                <span>Ekspor CSV</span>
+                            </button>
+                        </div>
+
+                        <!-- Grid Filter & Indicators -->
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="text-xs font-semibold px-3 py-1 bg-green-50 text-green-700 rounded-full border border-green-200">Stok Tersedia (&gt;10)</span>
+                            <span class="text-xs font-semibold px-3 py-1 bg-amber-50 text-amber-700 rounded-full border border-amber-200">Stok Tipis (1 - 10)</span>
+                            <span class="text-xs font-semibold px-3 py-1 bg-red-50 text-red-700 rounded-full border border-red-200">Stok Habis (0)</span>
+                        </div>
+
+                        <!-- Real-time Inventory Table -->
+                        <div class="overflow-x-auto border border-slate-100 rounded-2xl">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-400 text-[10px] font-bold uppercase tracking-wider border-b border-slate-100">
+                                        <th class="p-4">Nama Barang</th>
+                                        <th class="p-4">Kategori</th>
+                                        <th class="p-4 text-right">Total Masuk (Unit)</th>
+                                        <th class="p-4 text-right">Total Keluar (Unit)</th>
+                                        <th class="p-4 text-right bg-indigo-50/30 text-indigo-700">Sisa Stok Pusat</th>
+                                        <th class="p-4 text-center">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-stok-pusat-body" class="divide-y divide-slate-100 text-xs">
+                                    <!-- Dynamic Rows calculate automatically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 5: KETERANGAN TAMBAHAN -->
+                <section id="tab-keterangan" class="tab-content hidden space-y-6">
+                    <div>
+                        <h1 class="text-2xl font-bold text-slate-900">Keterangan & Log Catatan Tambahan</h1>
+                        <p class="text-sm text-slate-500 mt-1">Buat, simpan, dan kelola instruksi operasional, memo internal logistik, atau keterangan mendesak lainnya.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Add Note Form -->
+                        <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm h-fit">
+                            <h3 class="font-bold text-slate-800 text-lg mb-4 flex items-center">
+                                <i class="fa-solid fa-note-sticky text-amber-500 mr-2"></i> Buat Catatan Memo
+                            </h3>
+                            <form id="form-memo" onsubmit="saveMemo(event)" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Judul Memo / Isu</label>
+                                    <input type="text" id="memo-judul" required placeholder="Contoh: Isu Keterlambatan Kirim J&T" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-amber-500 text-base font-semibold">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Tingkat Prioritas</label>
+                                    <select id="memo-prioritas" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 focus:outline-none focus:ring-2 focus:ring-amber-500 text-base cursor-pointer">
+                                        <option value="Normal">Normal (Informasi)</option>
+                                        <option value="Sedang">Sedang (Perhatian)</option>
+                                        <option value="Penting">Penting (Mendesak)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Detail Keterangan</label>
+                                    <textarea id="memo-detail" required rows="4" placeholder="Tuliskan catatan detail operasional di sini..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-amber-500 text-base"></textarea>
+                                </div>
+                                <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3.5 px-4 rounded-xl transition-colors shadow-md flex items-center justify-center space-x-2 active:scale-95 text-base">
+                                    <i class="fa-solid fa-floppy-disk"></i>
+                                    <span>Simpan Catatan</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Active Notes List -->
+                        <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm lg:col-span-2 space-y-4">
+                            <h3 class="font-bold text-slate-800 text-lg mb-2">Daftar Keterangan & Instruksi Aktif</h3>
+                            <div id="memo-list" class="space-y-3">
+                                <!-- Dynamic Memos -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 6: PENGATURAN -->
+                <section id="tab-pengaturan" class="tab-content hidden space-y-6">
+                    <div>
+                        <h1 class="text-2xl font-bold text-slate-900">Pengaturan Sistem, Cabang & Periode</h1>
+                        <p class="text-sm text-slate-500 mt-1">Kelola preferensi umum, nama instansi, koneksi Google Sheets, daftar cabang logistik, dan periode operasional.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Left settings panel -->
+                        <div class="lg:col-span-2 space-y-6">
+                            
+                            <!-- Customization Card -->
+                            <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm space-y-6">
+                                <h3 class="font-bold text-slate-800 text-lg flex items-center">
+                                    <i class="fa-solid fa-sliders text-indigo-500 mr-2"></i> Kustomisasi Antarmuka
+                                </h3>
+
+                                <form id="form-settings" onsubmit="saveSettings(event)" class="space-y-6">
+                                    <!-- Input Nama Logistik -->
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center border-b border-slate-100 pb-5">
+                                        <div>
+                                            <label class="block text-sm font-semibold text-slate-700">Nama Logistik / Aplikasi</label>
+                                            <p class="text-xs text-slate-400 mt-0.5">Digunakan pada judul aplikasi, login, dan navigasi.</p>
+                                        </div>
+                                        <div class="md:col-span-2">
+                                            <input 
+                                                type="text" 
+                                                id="settings-app-name" 
+                                                required 
+                                                placeholder="Contoh: LOGISTIK HUB PUSAT" 
+                                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-base font-semibold"
+                                            >
+                                        </div>
+                                    </div>
+
+                                    <!-- Pilih Font -->
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center border-b border-slate-100 pb-5">
+                                        <div>
+                                            <label class="block text-sm font-semibold text-slate-700">Jenis Font Utama</label>
+                                            <p class="text-xs text-slate-400 mt-0.5">Mengubah seluruh tipografi teks antarmuka.</p>
+                                        </div>
+                                        <div class="md:col-span-2">
+                                            <select id="settings-font-family" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-base cursor-pointer">
+                                                <option value="Inter">Inter (Default - Bersih & Modern)</option>
+                                                <option value="Poppins">Poppins (Bulat, Elegan, Populer)</option>
+                                                <option value="Roboto">Roboto (Sederhana & Sangat Terbaca)</option>
+                                                <option value="Montserrat">Montserrat (Tegas & Kuat)</option>
+                                                <option value="Nunito">Nunito (Friendly & Soft)</option>
+                                                <option value="Fira Code">Fira Code (Monospace - Profesional Teknikal)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Pilih Ikon Utama -->
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center border-b border-slate-100 pb-5">
+                                        <div>
+                                            <label class="block text-sm font-semibold text-slate-700">Ikon Utama Sistem</label>
+                                            <p class="text-xs text-slate-400 mt-0.5">Kustomisasi ikon utama pada login, sidebar, & header.</p>
+                                        </div>
+                                        <div class="md:col-span-2">
+                                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                                <label class="flex items-center space-x-3 p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl cursor-pointer transition-colors">
+                                                    <input type="radio" name="settings-icon-option" value="fa-boxes-stacked" class="text-indigo-600 focus:ring-indigo-500">
+                                                    <span class="flex items-center space-x-2 text-slate-700 text-sm">
+                                                        <i class="fa-solid fa-boxes-stacked text-indigo-500"></i>
+                                                        <span>Boxes</span>
+                                                    </span>
+                                                </label>
+                                                <label class="flex items-center space-x-3 p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl cursor-pointer transition-colors">
+                                                    <input type="radio" name="settings-icon-option" value="fa-cubes" class="text-indigo-600 focus:ring-indigo-500">
+                                                    <span class="flex items-center space-x-2 text-slate-700 text-sm">
+                                                        <i class="fa-solid fa-cubes text-indigo-500"></i>
+                                                        <span>Cubes</span>
+                                                    </span>
+                                                </label>
+                                                <label class="flex items-center space-x-3 p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl cursor-pointer transition-colors">
+                                                    <input type="radio" name="settings-icon-option" value="fa-warehouse" class="text-indigo-600 focus:ring-indigo-500">
+                                                    <span class="flex items-center space-x-2 text-slate-700 text-sm">
+                                                        <i class="fa-solid fa-warehouse text-indigo-500"></i>
+                                                        <span>Warehouse</span>
+                                                    </span>
+                                                </label>
+                                                <label class="flex items-center space-x-3 p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl cursor-pointer transition-colors">
+                                                    <input type="radio" name="settings-icon-option" value="fa-truck-fast" class="text-indigo-600 focus:ring-indigo-500">
+                                                    <span class="flex items-center space-x-2 text-slate-700 text-sm">
+                                                        <i class="fa-solid fa-truck-fast text-indigo-500"></i>
+                                                        <span>Truck Fast</span>
+                                                    </span>
+                                                </label>
+                                                <label class="flex items-center space-x-3 p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl cursor-pointer transition-colors">
+                                                    <input type="radio" name="settings-icon-option" value="fa-circle-nodes" class="text-indigo-600 focus:ring-indigo-500">
+                                                    <span class="flex items-center space-x-2 text-slate-700 text-sm">
+                                                        <i class="fa-solid fa-circle-nodes text-indigo-500"></i>
+                                                        <span>Network Hub</span>
+                                                    </span>
+                                                </label>
+                                                <label class="flex items-center space-x-3 p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl cursor-pointer transition-colors">
+                                                    <input type="radio" name="settings-icon-option" value="fa-anchor" class="text-indigo-600 focus:ring-indigo-500">
+                                                    <span class="flex items-center space-x-2 text-slate-700 text-sm">
+                                                        <i class="fa-solid fa-anchor text-indigo-500"></i>
+                                                        <span>Anchor Ports</span>
+                                                    </span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Custom Icon Image URL -->
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center border-b border-slate-100 pb-5">
+                                        <div>
+                                            <label class="block text-sm font-semibold text-slate-700">Custom Icon Image URL</label>
+                                            <p class="text-xs text-slate-400 mt-0.5">Tautkan URL logo kustom perusahaan. Jika diisi, ikon FontAwesome akan digantikan oleh gambar ini.</p>
+                                        </div>
+                                        <div class="md:col-span-2">
+                                            <input 
+                                                type="text" 
+                                                id="settings-icon-url" 
+                                                placeholder="Contoh: https://domain-anda.com/logo.png" 
+                                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-base font-medium"
+                                            >
+                                        </div>
+                                    </div>
+
+                                    <!-- Pilih Tema & Latar Belakang -->
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center border-b border-slate-100 pb-5">
+                                        <div>
+                                            <label class="block text-sm font-semibold text-slate-700">Tema Gradien Warna Latar</label>
+                                            <p class="text-xs text-slate-400 mt-0.5">Mengubah skema warna gradien latar belakang login & banner dashboard.</p>
+                                        </div>
+                                        <div class="md:col-span-2">
+                                            <select id="settings-app-theme" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-base cursor-pointer">
+                                                <option value="midnight-indigo">Midnight Indigo (Biru Gelap Klasik)</option>
+                                                <option value="sunset-glow">Sunset Glow (Ungu Merah Senja)</option>
+                                                <option value="emerald-ocean">Emerald Ocean (Hijau Samudra Premium)</option>
+                                                <option value="dark-volcano">Dark Volcano (Merah Abu Vulkanis)</option>
+                                                <option value="classic-slate">Classic Slate (Monokrom Profesional)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Custom Banner Image URL -->
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center border-b border-slate-100 pb-5">
+                                        <div>
+                                            <label class="block text-sm font-semibold text-slate-700">Custom Banner Image URL</label>
+                                            <p class="text-xs text-slate-400 mt-0.5">Tautkan URL gambar (Unsplash dll.) untuk latar belakang banner utama dashboard.</p>
+                                        </div>
+                                        <div class="md:col-span-2">
+                                            <input 
+                                                type="text" 
+                                                id="settings-banner-url" 
+                                                placeholder="Contoh: https://images.unsplash.com/..." 
+                                                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-base"
+                                            >
+                                        </div>
+                                    </div>
+
+                                    <!-- Buttons Actions -->
+                                    <div class="flex items-center justify-end space-x-3 pt-2">
+                                        <button type="button" onclick="resetDefaultSettings()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 px-5 rounded-xl text-xs transition-colors active:scale-95">
+                                            Kembalikan Default
+                                        </button>
+                                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-xl text-xs shadow-md flex items-center space-x-2 transition-colors active:scale-95">
+                                            <i class="fa-solid fa-floppy-disk"></i>
+                                            <span>Terapkan & Simpan</span>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- Database Google Sheets Connection Card -->
+                            <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm space-y-4">
+                                <h3 class="font-bold text-slate-800 text-lg flex items-center">
+                                    <i class="fa-solid fa-cloud text-indigo-500 mr-2"></i> Koneksi Database Cloud (Google Sheets)
+                                </h3>
+                                <p class="text-xs text-slate-400 leading-relaxed">
+                                    Tempelkan URL Google Apps Script yang Anda dapatkan dari **Langkah 7** (berakhiran `/exec`) di bawah ini agar data tersinkronisasi secara otomatis antar perangkat secara real-time.
+                                </p>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">URL Web App Google Apps Script</label>
+                                    <input 
+                                        type="text" 
+                                        id="settings-sheet-url" 
+                                        placeholder="https://script.google.com/macros/s/.../exec" 
+                                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs font-mono"
+                                    >
+                                </div>
+                                <div class="flex gap-2">
+                                    <button type="button" onclick="testAndSaveConnection()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-4 rounded-xl text-xs transition-all active:scale-95 flex items-center justify-center gap-1.5">
+                                        <i class="fa-solid fa-circle-check"></i>
+                                        <span>Hubungkan & Sinkronisasikan</span>
+                                    </button>
+                                    <button type="button" onclick="disconnectGoogleSheets()" id="btn-disconnect-sheets" class="hidden bg-red-500/10 hover:bg-red-500/20 text-red-500 font-bold py-3.5 px-4 rounded-xl text-xs transition-all active:scale-95">
+                                        Putuskan Koneksi
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Right settings panel (Branches, Periods & Dynamic Category Management) -->
+                        <div class="space-y-6">
+                            
+                            <!-- Kelola Kategori Card -->
+                            <div id="settings-categories-card" class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between">
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-lg mb-3 flex items-center">
+                                        <i class="fa-solid fa-tags text-indigo-500 mr-2"></i> Kelola Kategori Barang
+                                    </h3>
+                                    <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+                                        Tambah, ubah, atau hapus kategori barang. Mengubah kategori akan langsung memperbarui data log transaksi masuk yang menggunakannya.
+                                    </p>
+
+                                    <!-- Add Category Form -->
+                                    <div class="flex gap-2 mb-4">
+                                        <input 
+                                            type="text" 
+                                            id="new-category-input" 
+                                            placeholder="Kategori Baru..." 
+                                            class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 font-semibold"
+                                        >
+                                        <button onclick="addCategory()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-2 rounded-xl text-xs flex items-center gap-1.5 transition-colors active:scale-95">
+                                            <i class="fa-solid fa-plus"></i> Tambah
+                                        </button>
+                                    </div>
+
+                                    <!-- Categories List Container -->
+                                    <div class="border border-slate-100 rounded-2xl overflow-hidden">
+                                        <div class="bg-slate-50 px-3 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100 flex justify-between">
+                                            <span>Kategori</span>
+                                            <span>Aksi</span>
+                                        </div>
+                                        <div id="settings-categories-container" class="divide-y divide-slate-100 max-h-48 overflow-y-auto no-scrollbar">
+                                            <!-- Dynamic categories load here -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Kelola Cabang Panel -->
+                            <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between">
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-lg mb-3 flex items-center">
+                                        <i class="fa-solid fa-shop text-emerald-500 mr-2"></i> Kelola Cabang Logistik
+                                    </h3>
+                                    <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+                                        Tambah cabang baru atau hapus cabang yang ada. Cabang yang terhapus tidak boleh sedang digunakan dalam transaksi pengiriman keluar aktif.
+                                    </p>
+
+                                    <!-- Add Branch Form -->
+                                    <div class="flex gap-2 mb-4">
+                                        <input 
+                                            type="text" 
+                                            id="new-branch-input" 
+                                            placeholder="Nama Cabang Baru..." 
+                                            class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-emerald-500 font-semibold"
+                                        >
+                                        <button onclick="addBranch()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-2 rounded-xl text-xs flex items-center gap-1.5 transition-colors active:scale-95">
+                                            <i class="fa-solid fa-plus"></i> Tambah
+                                        </button>
+                                    </div>
+
+                                    <!-- Active Branches List -->
+                                    <div class="border border-slate-100 rounded-2xl overflow-hidden">
+                                        <div class="bg-slate-50 px-3 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100 flex justify-between">
+                                            <span>Nama Cabang</span>
+                                            <span>Aksi</span>
+                                        </div>
+                                        <div id="settings-branches-container" class="divide-y divide-slate-100 max-h-48 overflow-y-auto no-scrollbar">
+                                            <!-- Dynamic branch list items -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Kelola Periode Tahun Panel -->
+                            <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between">
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-lg mb-3 flex items-center">
+                                        <i class="fa-solid fa-calendar text-indigo-500 mr-2"></i> Kelola Periode Tahun
+                                    </h3>
+                                    <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+                                        Tambahkan tahun periode operasional logistik Anda. Berguna untuk memisahkan data inventarisasi logistik tahunan.
+                                    </p>
+
+                                    <!-- Add Year Form -->
+                                    <div class="flex gap-2 mb-4">
+                                        <input 
+                                            type="number" 
+                                            id="new-year-input" 
+                                            placeholder="Tahun (Contoh: 2027)..." 
+                                            class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 font-semibold"
+                                        >
+                                        <button onclick="addYear()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-2 rounded-xl text-xs flex items-center gap-1.5 transition-colors active:scale-95">
+                                            <i class="fa-solid fa-plus"></i> Tambah
+                                        </button>
+                                    </div>
+
+                                    <!-- Active Years List -->
+                                    <div class="border border-slate-100 rounded-2xl overflow-hidden">
+                                        <div class="bg-slate-50 px-3 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100 flex justify-between">
+                                            <span>Tahun Periode</span>
+                                            <span>Aksi</span>
+                                        </div>
+                                        <div id="settings-years-container" class="divide-y divide-slate-100 max-h-40 overflow-y-auto no-scrollbar">
+                                            <!-- Dynamic years list items -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Preview & Print Surat Jalan -->
+    <div id="modal-surat-jalan" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-slate-100">
+            <!-- Header Modal -->
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-100 flex justify-between items-center no-print-header">
+                <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-file-invoice text-indigo-500"></i> Dokumen Surat Jalan Resmi
+                </h3>
+                <button onclick="closeSuratJalanModal()" class="text-slate-400 hover:text-slate-600 transition-colors p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <!-- Body Modal (Scrollable) -->
+            <div class="p-4 md:p-6 overflow-y-auto no-scrollbar flex-1 bg-slate-100">
+                <!-- Surat Jalan Paper -->
+                <div id="surat-jalan-paper" class="bg-white p-4 md:p-8 border border-slate-200 rounded-2xl shadow-sm text-slate-800 text-sm font-['Inter']">
+                    <!-- Dinamis Diisi Lewat JS -->
+                </div>
+            </div>
+            <!-- Footer Modal -->
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3 no-print-footer">
+                <button onclick="closeSuratJalanModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold px-4 py-2.5 rounded-xl text-xs transition-all active:scale-95">
+                    Kembali
+                </button>
+                <button onclick="triggerPrintSuratJalan()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs flex items-center gap-1.5 shadow-md transition-all active:scale-95">
+                    <i class="fa-solid fa-print"></i> Cetak & Simpan PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Engine -->
+    <script>
+        // Mock default values if LocalStorage is totally empty
+        const defaultDataMasuk = [
+            { id: "M001", tanggalMasuk: "2026-06-10", namaBarang: "AC Sharp 1 PK", kategori: "Elektronik", jumlah: 50, keterangan: "Masuk kontainer pertama, kondisi segel pabrik utuh." },
+            { id: "M002", tanggalMasuk: "2026-06-11", namaBarang: "Kulkas LG Dua Pintu", kategori: "Elektronik", jumlah: 30, keterangan: "Segel aman, kardus sedikit lembab." },
+            { id: "M003", tanggalMasuk: "2026-06-12", namaBarang: "Meja Kerja Jati", kategori: "Mebel", jumlah: 20, keterangan: "Selesai bongkar muat, tidak ada cacat fisik." },
+            { id: "M004", tanggalMasuk: "2026-06-12", namaBarang: "Genset Honda 2500W", kategori: "Peralatan", jumlah: 15, keterangan: "Kondisi baru, aksesoris kabel lengkap." }
+        ];
+
+        const defaultDataKeluar = [
+            { 
+                id: "K001", 
+                tanggalKeluar: "2026-06-11", 
+                cabang: "Kimaja", 
+                keterangan: "Dikirim via Pick Up L300 Cabang Kimaja.",
+                items: [
+                    { namaBarang: "AC Sharp 1 PK", jumlah: 12 }
+                ]
+            },
+            { 
+                id: "K002", 
+                tanggalKeluar: "2026-06-11", 
+                cabang: "Geleharun", 
+                keterangan: "Kurir J&T Cargo No. Resi JTC889912",
+                items: [
+                    { namaBarang: "Kulkas LG Dua Pintu", jumlah: 8 }
+                ]
+            }
+        ];
+
+        const defaultDataMemo = [
+            { id: "MEMO01", judul: "Pengecekan Rutin Gudang Pusat", prioritas: "Penting", detail: "Harap periksa kelembaban area timur gudang setiap jam 09.00 pagi karena cuaca ekstrim.", tanggal: "2026-06-13" }
+        ];
+
+        // Core Global Application Arrays
+        let dataMasuk = [];
+        let dataKeluar = [];
+        let dataMemo = [];
+        let listCabang = [];
+        let listTahun = [];
+        let listKategori = [];
+        let activeTahun = "2026";
+        let activePrintItemId = null; 
+        let sheetAppUrl = ""; // Google Sheets Apps Script Web App URL
+
+        // Temporary cart for multi-item shipment
+        let tempCart = [];
+
+        // Customizable theme presets
+        const themePresets = {
+            "midnight-indigo": {
+                loginBg: "fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-indigo-900 via-slate-900 to-emerald-900 p-4 transition-all duration-500",
+                bannerBg: "relative rounded-3xl p-6 md:p-8 text-white overflow-hidden shadow-md bg-gradient-to-r from-indigo-900 to-slate-900 transition-all duration-500"
+            },
+            "sunset-glow": {
+                loginBg: "fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-rose-800 via-slate-900 to-indigo-900 p-4 transition-all duration-500",
+                bannerBg: "relative rounded-3xl p-6 md:p-8 text-white overflow-hidden shadow-md bg-gradient-to-r from-rose-800 to-indigo-950 transition-all duration-500"
+            },
+            "emerald-ocean": {
+                loginBg: "fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-emerald-950 via-slate-900 to-indigo-950 p-4 transition-all duration-500",
+                bannerBg: "relative rounded-3xl p-6 md:p-8 text-white overflow-hidden shadow-md bg-gradient-to-r from-emerald-900 to-teal-950 transition-all duration-500"
+            },
+            "dark-volcano": {
+                loginBg: "fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-red-950 via-slate-900 to-zinc-900 p-4 transition-all duration-500",
+                bannerBg: "relative rounded-3xl p-6 md:p-8 text-white overflow-hidden shadow-md bg-gradient-to-r from-red-950 to-zinc-950 transition-all duration-500"
+            },
+            "classic-slate": {
+                loginBg: "fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 p-4 transition-all duration-500",
+                bannerBg: "relative rounded-3xl p-6 md:p-8 text-white overflow-hidden shadow-md bg-gradient-to-r from-slate-800 to-slate-950 transition-all duration-500"
+            }
+        };
+
+        // Customizable Settings object
+        let appSettings = {
+            appName: "LOGISTIK HUB PUSAT",
+            fontFamily: "Inter",
+            appIcon: "fa-boxes-stacked",
+            appTheme: "midnight-indigo",
+            bannerUrl: "",
+            appIconUrl: ""
+        };
+
+        // Global Chart Instance
+        let distributionChartInstance = null;
+
+        window.onload = function() {
+            setLiveClock();
+            loadSavedStates();
+
+            // Set dynamic local dates
+            const todayLocal = new Date();
+            const tzOffset = todayLocal.getTimezoneOffset();
+            const adjustedDate = new Date(todayLocal.getTime() - (tzOffset * 60 * 1000));
+            const localFormattedDate = adjustedDate.toISOString().split('T')[0];
+
+            document.getElementById('in-tanggal').value = localFormattedDate;
+            document.getElementById('out-tanggal').value = localFormattedDate;
+
+            renderTempCart();
+            setInterval(setLiveClock, 1000);
+        }
+
+        // Live Clock function
+        function setLiveClock() {
+            const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+            const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+            const now = new Date();
+            const dateStr = `${days[now.getDay()]} , ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()} | ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} WIB`;
+            const clockEl = document.getElementById('live-clock');
+            if(clockEl) clockEl.innerText = dateStr;
+        }
+
+        // Toggle Sidebar Drawer for Mobile Devices
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('app-sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            if (sidebar.classList.contains('-translate-x-full')) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+                setTimeout(() => { overlay.classList.add('opacity-100'); }, 10);
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.remove('opacity-100');
+                setTimeout(() => { overlay.classList.add('hidden'); }, 300);
+            }
+        }
+
+        function loadSavedStates() {
+            // Inbound
+            const savedIn = localStorage.getItem('logistic_data_masuk');
+            if (savedIn) {
+                try { dataMasuk = JSON.parse(savedIn); } catch(e) { dataMasuk = [...defaultDataMasuk]; }
+            } else {
+                dataMasuk = [...defaultDataMasuk];
+                localStorage.setItem('logistic_data_masuk', JSON.stringify(dataMasuk));
+            }
+
+            // Outbound
+            const savedOut = localStorage.getItem('logistic_data_keluar');
+            if (savedOut) {
+                try { dataKeluar = JSON.parse(savedOut); } catch(e) { dataKeluar = [...defaultDataKeluar]; }
+            } else {
+                dataKeluar = [...defaultDataKeluar];
+                localStorage.setItem('logistic_data_keluar', JSON.stringify(dataKeluar));
+            }
+
+            // Memos
+            const savedMemo = localStorage.getItem('logistic_data_memo');
+            if (savedMemo) {
+                try { dataMemo = JSON.parse(savedMemo); } catch(e) { dataMemo = [...defaultDataMemo]; }
+            } else {
+                dataMemo = [...defaultDataMemo];
+                localStorage.setItem('logistic_data_memo', JSON.stringify(dataMemo));
+            }
+
+            // Interface Custom Settings
+            const savedSettings = localStorage.getItem('logistic_custom_settings');
+            if (savedSettings) {
+                try { appSettings = JSON.parse(savedSettings); } catch(e) { console.error(e); }
+            } else {
+                localStorage.setItem('logistic_custom_settings', JSON.stringify(appSettings));
+            }
+
+            // Branches
+            const savedBranches = localStorage.getItem('logistic_custom_branches');
+            if (savedBranches) {
+                try { listCabang = JSON.parse(savedBranches); } catch(e) { listCabang = ["Kimaja", "Geleharun", "Thamrin"]; }
+            } else {
+                listCabang = ["Kimaja", "Geleharun", "Thamrin"];
+                localStorage.setItem('logistic_custom_branches', JSON.stringify(listCabang));
+            }
+
+            // Years
+            const savedYears = localStorage.getItem('logistic_custom_years');
+            if (savedYears) {
+                try { listTahun = JSON.parse(savedYears); } catch(e) { listTahun = ["2025", "2026", "2027"]; }
+            } else {
+                listTahun = ["2025", "2026", "2027"];
+                localStorage.setItem('logistic_custom_years', JSON.stringify(listTahun));
+            }
+
+            // Categories
+            const savedCategories = localStorage.getItem('logistic_custom_categories');
+            if (savedCategories) {
+                try { listKategori = JSON.parse(savedCategories); } catch(e) { listKategori = ["Elektronik", "Mebel", "Peralatan", "Umum"]; }
+            } else {
+                listKategori = ["Elektronik", "Mebel", "Peralatan", "Umum"];
+                localStorage.setItem('logistic_custom_categories', JSON.stringify(listKategori));
+            }
+
+            // Active year select
+            const savedActiveYear = localStorage.getItem('logistic_active_year');
+            if (savedActiveYear && listTahun.includes(savedActiveYear)) {
+                activeTahun = savedActiveYear;
+            } else {
+                activeTahun = listTahun.includes("2026") ? "2026" : (listTahun[0] || "2026");
+                localStorage.setItem('logistic_active_year', activeTahun);
+            }
+
+            // Google Sheets URL Load
+            const savedSheetUrl = localStorage.getItem('logistic_sheet_url');
+            if (savedSheetUrl) {
+                sheetAppUrl = savedSheetUrl;
+                document.getElementById('settings-sheet-url').value = sheetAppUrl;
+                document.getElementById('btn-disconnect-sheets').classList.remove('hidden');
+                // Pull cloud data immediately on startup
+                pullFromGoogleSheets();
+            } else {
+                updateSyncStatusUI('local');
+            }
+
+            applyInterfaceSettings();
+            repopulateYearSelectors();
+        }
+
+        function persistData(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        // Single State Synchronization Logic (Local & Cloud)
+        function saveAndSync() {
+            // 1. Save state offline in local storage
+            persistData('logistic_data_masuk', dataMasuk);
+            persistData('logistic_data_keluar', dataKeluar);
+            persistData('logistic_data_memo', dataMemo);
+            persistData('logistic_custom_branches', listCabang);
+            persistData('logistic_custom_categories', listKategori);
+            persistData('logistic_custom_years', listTahun);
+
+            // 2. Dispatch push to cloud if API exists
+            if (sheetAppUrl) {
+                pushToGoogleSheets();
+            }
+        }
+
+        // UI Synchronization Status Updater
+        function updateSyncStatusUI(status) {
+            const badge = document.getElementById('sync-status-badge');
+            if (!badge) return;
+            
+            if (status === 'local') {
+                badge.className = "px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200 uppercase tracking-wider";
+                badge.innerHTML = `<i class="fa-solid fa-cloud-slash mr-1"></i> Mode Lokal`;
+            } else if (status === 'syncing') {
+                badge.className = "px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-200 uppercase tracking-wider animate-pulse";
+                badge.innerHTML = `<i class="fa-solid fa-arrows-rotate animate-spin mr-1"></i> Sinkronisasi...`;
+            } else if (status === 'online') {
+                badge.className = "px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200 uppercase tracking-wider";
+                badge.innerHTML = `<i class="fa-solid fa-cloud-check mr-1"></i> Cloud Aktif`;
+            } else if (status === 'offline') {
+                badge.className = "px-2.5 py-1 rounded-full text-[10px] font-bold bg-red-50 text-red-600 border border-red-200 uppercase tracking-wider";
+                badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Cloud Terputus`;
+            }
+        }
+
+        // PULL Database from Google Sheets
+        async function pullFromGoogleSheets() {
+            if (!sheetAppUrl) return;
+            updateSyncStatusUI('syncing');
+            try {
+                const response = await fetch(`${sheetAppUrl}?action=get_all`);
+                if (!response.ok) throw new Error("Terjadi kesalahan jaringan.");
+                const result = await response.json();
+                
+                if (result) {
+                    if (Array.isArray(result.barang_masuk)) dataMasuk = result.barang_masuk;
+                    
+                    // Parse structures
+                    if (Array.isArray(result.barang_keluar)) {
+                        dataKeluar = result.barang_keluar.map(item => {
+                            if (item.items && typeof item.items === 'string') {
+                                try { item.items = JSON.parse(item.items); } catch(e) { console.error(e); }
+                            }
+                            return item;
+                        });
+                    }
+                    if (Array.isArray(result.cabang)) listCabang = result.cabang.map(c => c.nama || c);
+                    if (Array.isArray(result.kategori)) listKategori = result.kategori.map(cat => cat.nama || cat);
+                    if (Array.isArray(result.memo)) dataMemo = result.memo;
+                    
+                    // Persist locally as safe cache
+                    persistData('logistic_data_masuk', dataMasuk);
+                    persistData('logistic_data_keluar', dataKeluar);
+                    persistData('logistic_custom_branches', listCabang);
+                    persistData('logistic_custom_categories', listKategori);
+                    persistData('logistic_data_memo', dataMemo);
+                    
+                    recalculateAndRender();
+                    updateSyncStatusUI('online');
+                    showToast("Database Sinkron", "Berhasil menyinkronkan data dengan Google Sheets.", "success");
+                }
+            } catch (e) {
+                console.error(e);
+                updateSyncStatusUI('offline');
+                showToast("Gagal Sinkron", "Tidak dapat menghubungi database cloud. Menggunakan data lokal.", "error");
+            }
+        }
+
+        // PUSH Database to Google Sheets (POST API using plain text bypass)
+        async function pushToGoogleSheets() {
+            if (!sheetAppUrl) return;
+            updateSyncStatusUI('syncing');
+            try {
+                // Prepare payloads (flatten lists of objects if necessary, parse items array to string for sheets storage compatibility)
+                const processedKeluar = dataKeluar.map(item => ({
+                    ...item,
+                    items: JSON.stringify(item.items)
+                }));
+                const processedCabang = listCabang.map(c => ({ nama: c }));
+                const processedKategori = listKategori.map(cat => ({ nama: cat }));
+
+                const payload = {
+                    action: 'sync_all',
+                    barang_masuk: dataMasuk,
+                    barang_keluar: processedKeluar,
+                    cabang: processedCabang,
+                    kategori: processedKategori,
+                    memo: dataMemo
+                };
+
+                await fetch(sheetAppUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain' }, // avoids preflight OPTIONS CORS block
+                    body: JSON.stringify(payload)
+                });
+                
+                updateSyncStatusUI('online');
+            } catch (e) {
+                console.error(e);
+                updateSyncStatusUI('offline');
+                showToast("Cloud Tertunda", "Perubahan disimpan di lokal. Database cloud akan terupdate saat koneksi normal.", "error");
+            }
+        }
+
+        // Test and establish Google Sheets Cloud Link
+        async function testAndSaveConnection() {
+            const urlInput = document.getElementById('settings-sheet-url').value.trim();
+            if (!urlInput) {
+                showToast("Tautan Kosong", "Masukkan link Web App Google Apps Script Anda.", "error");
+                return;
+            }
+
+            updateSyncStatusUI('syncing');
+            showToast("Menghubungkan...", "Memverifikasi akses link Google Sheets Anda...", "info");
+
+            try {
+                const response = await fetch(`${urlInput}?action=get_all`);
+                if (!response.ok) throw new Error("Akses ditolak");
+                const result = await response.json();
+
+                if (result) {
+                    sheetAppUrl = urlInput;
+                    localStorage.setItem('logistic_sheet_url', sheetAppUrl);
+                    document.getElementById('btn-disconnect-sheets').classList.remove('hidden');
+
+                    const hasCloudData = (result.barang_masuk && result.barang_masuk.length > 0) || (result.barang_keluar && result.barang_keluar.length > 0);
+
+                    if (hasCloudData) {
+                        // Prioritize cloud
+                        dataMasuk = result.barang_masuk || [];
+                        if (Array.isArray(result.barang_keluar)) {
+                            dataKeluar = result.barang_keluar.map(item => {
+                                if (item.items && typeof item.items === 'string') {
+                                    try { item.items = JSON.parse(item.items); } catch(e) {}
+                                }
+                                return item;
+                            });
+                        }
+                        listCabang = (result.cabang && result.cabang.map(c => c.nama || c)) || ["Kimaja", "Geleharun", "Thamrin"];
+                        listKategori = (result.kategori && result.kategori.map(cat => cat.nama || cat)) || ["Elektronik", "Mebel", "Peralatan", "Umum"];
+                        dataMemo = result.memo || [];
+                        
+                        saveAndSync();
+                        showToast("Terhubung!", "Berhasil mengambil basis data utama dari Google Sheets.", "success");
+                    } else {
+                        // Push local state to blank sheets
+                        await pushToGoogleSheets();
+                        showToast("Terhubung!", "Google Sheets kosong dideteksi. Sukses mengunggah data lokal.", "success");
+                    }
+
+                    recalculateAndRender();
+                }
+            } catch (e) {
+                console.error(e);
+                updateSyncStatusUI('local');
+                showToast("Gagal Terhubung", "Pastikan setelan akses Apps Script diatur untuk 'Anyone' dan URL-nya benar.", "error");
+            }
+        }
+
+        function disconnectGoogleSheets() {
+            sheetAppUrl = "";
+            localStorage.removeItem('logistic_sheet_url');
+            document.getElementById('settings-sheet-url').value = "";
+            document.getElementById('btn-disconnect-sheets').classList.add('hidden');
+            updateSyncStatusUI('local');
+            showToast("Cloud Terputus", "Sistem berjalan kembali dalam mode penyimpanan lokal offline.", "info");
+        }
+
+        // Apply visual themes and dynamic parameters
+        function applyInterfaceSettings() {
+            const bodyEl = document.getElementById('app-body');
+            bodyEl.style.fontFamily = `"${appSettings.fontFamily}", sans-serif`;
+            if (appSettings.fontFamily === 'Fira Code') {
+                bodyEl.style.fontFamily = `"${appSettings.fontFamily}", monospace`;
+            }
+
+            document.getElementById('login-app-title').innerText = appSettings.appName;
+            document.getElementById('sidebar-app-title').innerText = appSettings.appName;
+            document.getElementById('mobile-app-title').innerText = appSettings.appName;
+            document.title = `${appSettings.appName} - Sistem Logistik`;
+
+            const loginWrapper = document.getElementById('login-brand-wrapper');
+            const sidebarWrapper = document.getElementById('sidebar-brand-wrapper');
+            const mobileWrapper = document.getElementById('mobile-brand-wrapper');
+
+            const useImage = appSettings.appIconUrl && appSettings.appIconUrl.trim() !== "";
+
+            if (useImage) {
+                const imgTag = `<img src="${appSettings.appIconUrl}" alt="Logo" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/80x80/6366f1/ffffff?text=Logo';">`;
+                if (loginWrapper) loginWrapper.innerHTML = imgTag;
+                if (sidebarWrapper) sidebarWrapper.innerHTML = imgTag;
+                if (mobileWrapper) mobileWrapper.innerHTML = imgTag;
+            } else {
+                if (loginWrapper) loginWrapper.innerHTML = `<i id="login-brand-icon" class="fa-solid ${appSettings.appIcon} text-white text-4xl"></i>`;
+                if (sidebarWrapper) sidebarWrapper.innerHTML = `<i id="sidebar-brand-icon" class="fa-solid ${appSettings.appIcon} text-white text-lg"></i>`;
+                if (mobileWrapper) mobileWrapper.innerHTML = `<i id="mobile-brand-icon" class="fa-solid ${appSettings.appIcon} text-white text-sm"></i>`;
+            }
+
+            const activeTheme = appSettings.appTheme || "midnight-indigo";
+            const preset = themePresets[activeTheme] || themePresets["midnight-indigo"];
+            
+            const loginEl = document.getElementById('login-screen');
+            if (loginEl) loginEl.className = preset.loginBg;
+
+            const bannerEl = document.getElementById('dashboard-banner');
+            if (bannerEl) bannerEl.className = preset.bannerBg;
+
+            const bannerImgEl = document.getElementById('dashboard-banner-image');
+            if (bannerImgEl) {
+                if (appSettings.bannerUrl && appSettings.bannerUrl.trim() !== "") {
+                    bannerImgEl.style.backgroundImage = `url('${appSettings.bannerUrl}')`;
+                    bannerImgEl.style.display = "block";
+                } else {
+                    bannerImgEl.style.display = "none";
+                }
+            }
+
+            const bannerTitle = document.getElementById('banner-app-title');
+            if (bannerTitle) bannerTitle.innerText = appSettings.appName;
+
+            document.getElementById('settings-app-name').value = appSettings.appName;
+            document.getElementById('settings-font-family').value = appSettings.fontFamily;
+            document.getElementById('settings-app-theme').value = activeTheme;
+            document.getElementById('settings-banner-url').value = appSettings.bannerUrl || "";
+            document.getElementById('settings-icon-url').value = appSettings.appIconUrl || "";
+            
+            const radio = document.querySelector(`input[name="settings-icon-option"][value="${appSettings.appIcon}"]`);
+            if(radio) radio.checked = true;
+        }
+
+        function repopulateYearSelectors() {
+            const globalSelect = document.getElementById('global-tahun-select');
+            globalSelect.innerHTML = '';
+            
+            const sortedYears = [...listTahun].sort((a, b) => b - a);
+            sortedYears.forEach(year => {
+                const option = document.createElement('option');
+                option.value = year;
+                option.text = `Tahun ${year}`;
+                if (year === activeTahun) option.selected = true;
+                globalSelect.appendChild(option);
+            });
+        }
+
+        function changeGlobalYear() {
+            const globalSelect = document.getElementById('global-tahun-select');
+            activeTahun = globalSelect.value;
+            localStorage.setItem('logistic_active_year', activeTahun);
+            
+            showToast("Periode Berubah", `Menampilkan data logistik untuk periode tahun ${activeTahun}.`, "info");
+            recalculateAndRender();
+        }
+
+        function renderSettingsCategoryList() {
+            const container = document.getElementById('settings-categories-container');
+            container.innerHTML = '';
+
+            listKategori.forEach((cat, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = "flex items-center justify-between px-3 py-2 text-xs text-slate-700 hover:bg-slate-50 transition-colors";
+                itemDiv.innerHTML = `
+                    <div class="flex-1 mr-4">
+                        <span id="cat-label-${index}" class="font-semibold text-slate-700 flex items-center gap-2">
+                            <i class="fa-solid fa-tag text-slate-400"></i> ${cat}
+                        </span>
+                        <input id="cat-input-${index}" type="text" class="hidden w-full bg-white border border-slate-300 rounded px-2 py-1 text-xs font-semibold text-slate-800" value="${cat}">
+                    </div>
+                    <div class="flex items-center space-x-1">
+                        <button onclick="toggleEditCategory(${index}, '${cat}')" id="cat-btn-edit-${index}" class="text-indigo-400 hover:text-indigo-600 p-1" title="Ubah Kategori">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button onclick="saveEditCategory(${index}, '${cat}')" id="cat-btn-save-${index}" class="hidden text-emerald-500 hover:text-emerald-700 p-1" title="Simpan">
+                            <i class="fa-solid fa-circle-check text-sm"></i>
+                        </button>
+                        <button onclick="removeCategory('${cat}')" class="text-red-400 hover:text-red-600 p-1" title="Hapus Kategori">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(itemDiv);
+            });
+        }
+
+        function toggleEditCategory(index, catName) {
+            document.getElementById(`cat-label-${index}`).classList.add('hidden');
+            document.getElementById(`cat-input-${index}`).classList.remove('hidden');
+            document.getElementById(`cat-btn-edit-${index}`).classList.add('hidden');
+            document.getElementById(`cat-btn-save-${index}`).classList.remove('hidden');
+            document.getElementById(`cat-input-${index}`).focus();
+        }
+
+        function saveEditCategory(index, oldCatName) {
+            const inputVal = document.getElementById(`cat-input-${index}`).value.trim();
+            if (!inputVal) {
+                showToast("Gagal Mengubah", "Nama kategori tidak boleh kosong.", "error");
+                return;
+            }
+
+            if (inputVal === oldCatName) {
+                renderSettingsCategoryList();
+                return;
+            }
+
+            if (listKategori.includes(inputVal)) {
+                showToast("Nama Terpakai", "Kategori tersebut sudah terdaftar.", "error");
+                return;
+            }
+
+            // Update array
+            listKategori = listKategori.map(c => c === oldCatName ? inputVal : c);
+
+            // Cascade update in dataMasuk
+            dataMasuk = dataMasuk.map(item => {
+                if (item.kategori === oldCatName) {
+                    item.kategori = inputVal;
+                }
+                return item;
+            });
+            
+            saveAndSync();
+            showToast("Kategori Diubah", `Kategori '${oldCatName}' berhasil diubah menjadi '${inputVal}'.`, "success");
+            recalculateAndRender();
+        }
+
+        function addCategory() {
+            const input = document.getElementById('new-category-input');
+            const catName = input.value.trim();
+
+            if (!catName) {
+                showToast("Input Kosong", "Nama kategori tidak boleh kosong.", "error");
+                return;
+            }
+
+            const formatted = catName.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+
+            if (listKategori.includes(formatted)) {
+                showToast("Gagal Menambah", `Kategori '${formatted}' sudah terdaftar.`, "error");
+                return;
+            }
+
+            listKategori.push(formatted);
+            input.value = '';
+
+            saveAndSync();
+            showToast("Kategori Ditambah", `Kategori '${formatted}' berhasil didaftarkan.`, "success");
+            recalculateAndRender();
+        }
+
+        function removeCategory(catName) {
+            // Is currently in use?
+            const isUsed = dataMasuk.some(item => item && item.kategori === catName);
+            if (isUsed) {
+                showToast("Kategori Terpakai", `Kategori '${catName}' tidak bisa dihapus karena masih digunakan dalam riwayat transaksi masuk.`, "error");
+                return;
+            }
+
+            listKategori = listKategori.filter(c => c !== catName);
+
+            saveAndSync();
+            showToast("Kategori Dihapus", `Kategori '${catName}' berhasil dihapus dari sistem.`, "info");
+            recalculateAndRender();
+        }
+
+        function renderSettingsBranchList() {
+            const container = document.getElementById('settings-branches-container');
+            container.innerHTML = '';
+            
+            listCabang.forEach(cabang => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = "flex items-center justify-between px-3 py-2 text-xs text-slate-700 hover:bg-slate-50 transition-colors";
+                itemDiv.innerHTML = `
+                    <span class="font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-shop text-slate-400"></i> ${cabang}
+                    </span>
+                    <button onclick="removeBranch('${cabang}')" class="text-red-400 hover:text-red-600 transition-colors p-1" title="Hapus Cabang">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                `;
+                container.appendChild(itemDiv);
+            });
+        }
+
+        function addBranch() {
+            const input = document.getElementById('new-branch-input');
+            const branchName = input.value.trim();
+
+            if (!branchName) {
+                showToast("Input Kosong", "Nama cabang tidak boleh kosong.", "error");
+                return;
+            }
+
+            const formattedName = branchName.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+
+            if (listCabang.includes(formattedName)) {
+                showToast("Gagal Menambah", `Cabang '${formattedName}' sudah terdaftar dalam sistem.`, "error");
+                return;
+            }
+
+            listCabang.push(formattedName);
+            input.value = '';
+            
+            saveAndSync();
+            showToast("Cabang Ditambah", `Berhasil menambahkan '${formattedName}' ke dalam daftar cabang aktif.`, "success");
+            recalculateAndRender();
+        }
+
+        function removeBranch(branchName) {
+            const isUsed = dataKeluar.some(item => item && item.cabang && item.cabang.toLowerCase() === branchName.toLowerCase());
+            
+            if (isUsed) {
+                showToast("Cabang Sedang Digunakan", `Cabang '${branchName}' tidak bisa dihapus karena terdapat transaksi pengiriman aktif.`, "error");
+                return;
+            }
+
+            listCabang = listCabang.filter(c => c !== branchName);
+
+            saveAndSync();
+            showToast("Cabang Dihapus", `Cabang '${branchName}' berhasil dihapus dari sistem.`, "info");
+            recalculateAndRender();
+        }
+
+        function renderSettingsYearList() {
+            const container = document.getElementById('settings-years-container');
+            container.innerHTML = '';
+
+            const sortedYears = [...listTahun].sort((a, b) => b - a);
+            sortedYears.forEach(year => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = "flex items-center justify-between px-3 py-2 text-xs text-slate-700 hover:bg-slate-50 transition-colors";
+                itemDiv.innerHTML = `
+                    <span class="font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-days text-slate-400"></i> Periode ${year}
+                    </span>
+                    <button onclick="removeYear('${year}')" class="text-red-400 hover:text-red-600 transition-colors p-1" title="Hapus Periode">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                `;
+                container.appendChild(itemDiv);
+            });
+        }
+
+        function addYear() {
+            const input = document.getElementById('new-year-input');
+            const yearStr = input.value.trim();
+
+            if (!yearStr || isNaN(yearStr)) {
+                showToast("Input Tidak Valid", "Silakan masukkan angka tahun yang valid.", "error");
+                return;
+            }
+
+            if (listTahun.includes(yearStr)) {
+                showToast("Gagal Menambah", `Tahun periode ${yearStr} sudah terdaftar.`, "error");
+                return;
+            }
+
+            listTahun.push(yearStr);
+            input.value = '';
+
+            saveAndSync();
+            showToast("Tahun Ditambah", `Periode tahun ${yearStr} berhasil didaftarkan.`, "success");
+            repopulateYearSelectors();
+            recalculateAndRender();
+        }
+
+        function removeYear(yearStr) {
+            const hasIncoming = dataMasuk.some(item => item && item.tanggalMasuk && item.tanggalMasuk.startsWith(yearStr));
+            const hasOutgoing = dataKeluar.some(item => item && item.tanggalKeluar && item.tanggalKeluar.startsWith(yearStr));
+
+            if (hasIncoming || hasOutgoing) {
+                showToast("Periode Digunakan", `Tahun periode ${yearStr} tidak bisa dihapus karena terdapat rekaman transaksi aktif.`, "error");
+                return;
+            }
+
+            if (listTahun.length <= 1) {
+                showToast("Hapus Ditolak", "Minimal harus menyisakan 1 tahun periode aktif.", "error");
+                return;
+            }
+
+            listTahun = listTahun.filter(y => y !== yearStr);
+
+            if (activeTahun === yearStr) {
+                activeTahun = listTahun[0];
+                localStorage.setItem('logistic_active_year', activeTahun);
+            }
+
+            saveAndSync();
+            showToast("Periode Dihapus", `Tahun periode ${yearStr} berhasil dihapus.`, "info");
+            repopulateYearSelectors();
+            recalculateAndRender();
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const pInput = document.getElementById('password-input').value;
+            const loginAlert = document.getElementById('login-alert');
+
+            if (pInput === 'admin123') {
+                document.getElementById('login-screen').classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    document.getElementById('login-screen').classList.add('hidden');
+                }, 500);
+
+                document.getElementById('app-container').classList.remove('hidden');
+                showToast("Selamat Datang!", "Akses logistik pusat berhasil diverifikasi.", "success");
+                
+                recalculateAndRender();
+            } else {
+                loginAlert.classList.remove('hidden');
+                document.getElementById('password-input').value = '';
+                document.getElementById('password-input').focus();
+                showToast("Akses Ditolak", "Password yang dimasukkan tidak valid.", "error");
+            }
+        }
+
+        function handleLogout() {
+            document.getElementById('login-screen').classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+            document.getElementById('app-container').classList.add('hidden');
+            document.getElementById('password-input').value = '';
+            document.getElementById('login-alert').classList.add('hidden');
+            showToast("Keluar", "Sesi logistik Anda telah ditutup.", "info");
+        }
+
+        function showToast(title, msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let iconClass = 'fa-circle-info text-blue-500';
+            let bgBorder = 'bg-slate-900 border-slate-800 text-slate-100';
+            
+            if (type === 'success') {
+                iconClass = 'fa-circle-check text-emerald-400';
+                bgBorder = 'bg-slate-900 border-emerald-900 text-slate-100';
+            } else if (type === 'error') {
+                iconClass = 'fa-circle-exclamation text-red-400';
+                bgBorder = 'bg-slate-900 border-red-900 text-slate-100';
+            }
+
+            toast.className = `flex items-start gap-3 p-4 rounded-2xl border ${bgBorder} shadow-2xl pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0 w-80`;
+            toast.innerHTML = `
+                <div class="text-xl mt-0.5"><i class="fa-solid ${iconClass}"></i></div>
+                <div class="flex-1">
+                    <p class="font-bold text-sm text-white">${title}</p>
+                    <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">${msg}</p>
+                </div>
+                <button class="text-slate-400 hover:text-white" onclick="this.parentElement.remove()">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            `;
+
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                if(toast.parentNode) {
+                    toast.classList.add('opacity-0', 'translate-y-2');
+                    setTimeout(() => { toast.remove(); }, 300);
+                }
+            }, 4000);
+        }
+
+        // Tab switcher with slide close logic on mobile
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = "nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-900 transition-all";
+            });
+
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            
+            let activeColorClass = "bg-indigo-600 text-white";
+            if (tabId === 'distribusi') activeColorClass = "bg-emerald-600 text-white";
+            if (tabId === 'sisa-stok') activeColorClass = "bg-indigo-900 text-white";
+            if (tabId === 'keterangan') activeColorClass = "bg-amber-50 text-slate-950 font-bold";
+            if (tabId === 'pengaturan') activeColorClass = "bg-slate-800 text-indigo-400 border border-slate-700";
+
+            document.getElementById(`nav-${tabId}`).className = `nav-btn w-full flex items-center space-x-3 px-4 py-3.5 rounded-xl text-sm font-medium transition-all ${activeColorClass}`;
+
+            // Close mobile sidebar menu drawer automatically after tab switch
+            const sidebar = document.getElementById('app-sidebar');
+            if (!sidebar.classList.contains('-translate-x-full')) {
+                toggleMobileSidebar();
+            }
+
+            recalculateAndRender();
+        }
+
+        function recalculateAndRender() {
+            let filteredMasuk = dataMasuk.filter(item => item && item.tanggalMasuk && typeof item.tanggalMasuk === 'string' && item.tanggalMasuk.startsWith(activeTahun));
+            let filteredKeluar = dataKeluar.filter(item => item && item.tanggalKeluar && typeof item.tanggalKeluar === 'string' && item.tanggalKeluar.startsWith(activeTahun));
+
+            let uniqueGoodsMap = {};
+            filteredMasuk.forEach(item => {
+                const name = item.namaBarang;
+                if(!name) return;
+                if(!uniqueGoodsMap[name]) {
+                    uniqueGoodsMap[name] = {
+                        namaBarang: name,
+                        kategori: item.kategori || "Umum",
+                        totalMasuk: 0,
+                        totalKeluar: 0,
+                        sisaStok: 0
+                    };
+                }
+                uniqueGoodsMap[name].totalMasuk += Number(item.jumlah || 0);
+            });
+
+            filteredKeluar.forEach(item => {
+                if(!item || !item.items || !Array.isArray(item.items)) return;
+                item.items.forEach(sub => {
+                    const name = sub.namaBarang;
+                    if(!name) return;
+                    if(uniqueGoodsMap[name]) {
+                        uniqueGoodsMap[name].totalKeluar += Number(sub.jumlah || 0);
+                    } else {
+                        uniqueGoodsMap[name] = {
+                            namaBarang: name,
+                            kategori: "Kategori Lain",
+                            totalMasuk: 0,
+                            totalKeluar: Number(sub.jumlah || 0),
+                            sisaStok: 0
+                        };
+                    }
+                });
+            });
+
+            let totalMasukUnit = 0;
+            let totalKeluarUnit = 0;
+            let totalSisaPusat = 0;
+
+            for(let key in uniqueGoodsMap) {
+                let obj = uniqueGoodsMap[key];
+                obj.sisaStok = (obj.totalMasuk || 0) - (obj.totalKeluar || 0);
+                
+                totalMasukUnit += (obj.totalMasuk || 0);
+                totalKeluarUnit += (obj.totalKeluar || 0);
+                totalSisaPusat += (obj.sisaStok || 0);
+            }
+
+            document.getElementById('stat-total-masuk').innerText = totalMasukUnit.toLocaleString('id-ID');
+            document.getElementById('stat-total-keluar').innerText = totalKeluarUnit.toLocaleString('id-ID');
+            document.getElementById('stat-sisa-pusat').innerText = totalSisaPusat.toLocaleString('id-ID');
+            document.getElementById('stat-cabang-count').innerText = listCabang.length;
+            document.getElementById('stat-cabang-list-preview').innerText = listCabang.slice(0, 3).join(', ') + (listCabang.length > 3 ? '...' : '');
+
+            const bannerSisaStok = document.getElementById('banner-sisa-stok');
+            if (bannerSisaStok) bannerSisaStok.innerText = `${totalSisaPusat.toLocaleString('id-ID')} Unit`;
+
+            let branchAllocations = {};
+            listCabang.forEach(c => { branchAllocations[c] = 0; });
+
+            filteredKeluar.forEach(item => {
+                if(!item || !item.cabang) return;
+                if (branchAllocations[item.cabang] === undefined) {
+                    branchAllocations[item.cabang] = 0;
+                }
+                if (item.items && Array.isArray(item.items)) {
+                    item.items.forEach(sub => {
+                        branchAllocations[item.cabang] += Number(sub.jumlah || 0);
+                    });
+                }
+            });
+
+            renderDashboardBranchStatusList(branchAllocations);
+            renderBarangMasukTable(filteredMasuk);
+            renderBarangKeluarTable(filteredKeluar);
+            renderStokPusatTable(uniqueGoodsMap);
+            renderMemoList();
+
+            renderSettingsBranchList();
+            renderSettingsYearList();
+            renderSettingsCategoryList();
+
+            populateCategoryDropdown();
+            populateFormsSelectors(uniqueGoodsMap);
+
+            drawBranchChart(branchAllocations);
+        }
+
+        function renderDashboardBranchStatusList(branchAllocations) {
+            const container = document.getElementById('dashboard-branch-status-list');
+            container.innerHTML = '';
+
+            let totalAllocated = Object.values(branchAllocations).reduce((sum, val) => sum + val, 0) || 1;
+
+            listCabang.forEach((cabang, idx) => {
+                const qty = branchAllocations[cabang] || 0;
+                const pct = Math.min(((qty / totalAllocated) * 100).toFixed(1), 100);
+                
+                const colors = ['bg-indigo-500', 'bg-emerald-500', 'bg-amber-500', 'bg-rose-500', 'bg-cyan-500', 'bg-purple-500'];
+                const textColor = ['text-indigo-600', 'text-emerald-600', 'text-amber-600', 'text-rose-600', 'text-cyan-600', 'text-purple-600'];
+                const selectedBg = colors[idx % colors.length];
+                const selectedText = textColor[idx % textColor.length];
+
+                const block = document.createElement('div');
+                block.className = "p-3.5 bg-slate-50 rounded-2xl border border-slate-100";
+                block.innerHTML = `
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-sm font-bold text-slate-700">Cabang ${cabang}</span>
+                        <span class="text-xs font-semibold ${selectedText}">${qty} unit (${pct}%)</span>
+                    </div>
+                    <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                        <div class="${selectedBg} h-full transition-all duration-500" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                container.appendChild(block);
+            });
+            
+            if (listCabang.length === 0) {
+                container.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Belum ada cabang terdaftar. Masuk menu Pengaturan untuk menambah cabang.</div>`;
+            }
+        }
+
+        function populateCategoryDropdown() {
+            const dropdown = document.getElementById('in-kategori-select');
+            if(!dropdown) return;
+            dropdown.innerHTML = '';
+            
+            listKategori.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat;
+                option.text = cat;
+                dropdown.appendChild(option);
+            });
+        }
+
+        function populateFormsSelectors(uniqueGoodsMap) {
+            const dropdownGoods = document.getElementById('out-nama-select');
+            const currentValueGoods = dropdownGoods.value;
+            dropdownGoods.innerHTML = '<option value="" disabled selected>-- Pilih Barang --</option>';
+            
+            for(let name in uniqueGoodsMap) {
+                let info = uniqueGoodsMap[name];
+                
+                const cartItem = tempCart.find(c => c.namaBarang === name);
+                const cartQty = cartItem ? cartItem.jumlah : 0;
+                const availableStok = info.sisaStok - cartQty;
+
+                if(availableStok > 0) {
+                    const option = document.createElement('option');
+                    option.value = name;
+                    option.text = `${name} (Gudang: ${availableStok} Unit)`;
+                    option.dataset.max = availableStok;
+                    dropdownGoods.appendChild(option);
+                }
+            }
+
+            if (currentValueGoods && dropdownGoods.querySelector(`option[value="${currentValueGoods}"]`)) {
+                dropdownGoods.value = currentValueGoods;
+            } else {
+                document.getElementById('label-max-stok').innerHTML = `<span class="text-amber-500 font-medium"><i class="fa-solid fa-circle-info"></i> Pilih barang untuk melihat sisa stok pusat.</span>`;
+            }
+
+            const dropdownBranches = document.getElementById('out-cabang');
+            dropdownBranches.innerHTML = '';
+            listCabang.forEach(cabang => {
+                const opt = document.createElement('option');
+                opt.value = cabang;
+                opt.text = cabang;
+                dropdownBranches.appendChild(opt);
+            });
+        }
+
+        function updateMaxStokLabel() {
+            const dropdown = document.getElementById('out-nama-select');
+            const selectedOpt = dropdown.options[dropdown.selectedIndex];
+            const maxStok = selectedOpt ? selectedOpt.dataset.max : null;
+            const inputJumlah = document.getElementById('out-jumlah');
+            
+            if (maxStok !== null && maxStok !== undefined && maxStok !== '') {
+                document.getElementById('label-max-stok').innerHTML = `<span class="text-emerald-500 font-semibold"><i class="fa-solid fa-circle-check"></i> Stok Tersedia: ${maxStok} Unit.</span>`;
+                inputJumlah.max = maxStok; 
+            } else {
+                document.getElementById('label-max-stok').innerHTML = `<span class="text-amber-500 font-medium"><i class="fa-solid fa-circle-info"></i> Pilih barang untuk melihat sisa stok pusat.</span>`;
+                inputJumlah.removeAttribute('max');
+            }
+        }
+
+        function addToCart() {
+            const selectGoods = document.getElementById('out-nama-select');
+            const itemVal = selectGoods.value;
+            const qtyVal = Number(document.getElementById('out-jumlah').value);
+
+            if (!itemVal || qtyVal <= 0) {
+                showToast("Pilih Barang", "Silakan tentukan barang dan jumlah kuantitas unit yang valid.", "error");
+                return;
+            }
+
+            const selectedOpt = selectGoods.options[selectGoods.selectedIndex];
+            const maxStok = Number(selectedOpt.dataset.max || 0);
+
+            if (qtyVal > maxStok) {
+                showToast("Stok Melampaui Batas", `Jumlah unit (${qtyVal}) melebihi ketersediaan gudang pusat (${maxStok}).`, "error");
+                return;
+            }
+
+            const cartIndex = tempCart.findIndex(c => c.namaBarang === itemVal);
+            if (cartIndex !== -1) {
+                tempCart[cartIndex].jumlah += qtyVal;
+            } else {
+                tempCart.push({
+                    namaBarang: itemVal,
+                    jumlah: qtyVal
+                });
+            }
+
+            showToast("Ditambah ke Daftar", `Berhasil memasukkan ${qtyVal} unit ${itemVal} ke draf pengiriman.`, "success");
+
+            selectGoods.selectedIndex = 0;
+            document.getElementById('out-jumlah').value = '';
+            document.getElementById('label-max-stok').innerHTML = `<span class="text-slate-400 text-[11px] mt-1.5 block font-medium">Pilih barang untuk melihat sisa stok pusat.</span>`;
+
+            renderTempCart();
+            recalculateAndRender();
+        }
+
+        function renderTempCart() {
+            const container = document.getElementById('temp-cart-list');
+            container.innerHTML = '';
+
+            if (tempCart.length === 0) {
+                container.innerHTML = `
+                    <div class="p-4 text-center text-xs text-slate-400 bg-slate-50 border border-dashed border-slate-200 rounded-2xl">
+                        <i class="fa-solid fa-cart-shopping text-slate-300 text-lg mb-1 block"></i>
+                        Belum ada barang dipilih. Tambahkan barang di atas.
+                    </div>
+                `;
+                return;
+            }
+
+            tempCart.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = "flex items-center justify-between p-3 bg-indigo-50/60 border border-indigo-100 rounded-2xl text-xs";
+                div.innerHTML = `
+                    <div>
+                        <p class="font-bold text-slate-900">${item.namaBarang}</p>
+                        <p class="text-[10px] text-slate-500 font-semibold mt-0.5">${item.jumlah.toLocaleString('id-ID')} Unit</p>
+                    </div>
+                    <button type="button" onclick="removeFromCart(${idx})" class="text-red-400 hover:text-red-600 p-2 rounded-lg hover:bg-red-50 transition-colors" title="Hapus dari Draf">
+                        <i class="fa-solid fa-trash-can text-sm"></i>
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function removeFromCart(idx) {
+            tempCart.splice(idx, 1);
+            renderTempCart();
+            recalculateAndRender();
+        }
+
+        function renderBarangMasukTable(filteredList) {
+            const listToRender = filteredList || dataMasuk.filter(item => item && item.tanggalMasuk && item.tanggalMasuk.startsWith(activeTahun));
+            filterBarangMasukTable(listToRender);
+        }
+
+        function filterBarangMasukTable(prefiltered) {
+            const query = document.getElementById('search-masuk').value.toLowerCase();
+            const monthFilter = document.getElementById('month-masuk-select').value;
+            const tbody = document.getElementById('table-barang-masuk-body');
+            tbody.innerHTML = '';
+
+            let baseList = prefiltered || dataMasuk.filter(item => item && item.tanggalMasuk && typeof item.tanggalMasuk === 'string' && item.tanggalMasuk.startsWith(activeTahun));
+
+            // Apply Month Filter
+            if (monthFilter !== 'all') {
+                baseList = baseList.filter(item => {
+                    if (!item.tanggalMasuk) return false;
+                    const parts = item.tanggalMasuk.split('-');
+                    return parts[1] === monthFilter;
+                });
+            }
+
+            const searched = baseList.filter(item => 
+                (item.namaBarang && item.namaBarang.toLowerCase().includes(query)) || 
+                (item.kategori && item.kategori.toLowerCase().includes(query)) || 
+                (item.keterangan && item.keterangan.toLowerCase().includes(query))
+            );
+
+            if(searched.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">Tidak ada rincian barang masuk di periode ${activeTahun} yang cocok.</td></tr>`;
+                return;
+            }
+
+            searched.sort((a,b) => new Date(b.tanggalMasuk) - new Date(a.tanggalMasuk)).forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition-colors";
+                tr.innerHTML = `
+                    <td class="p-4 font-semibold text-slate-700 whitespace-nowrap">${formatDateId(item.tanggalMasuk)}</td>
+                    <td class="p-4">
+                        <p class="font-bold text-slate-900">${item.namaBarang}</p>
+                        <span class="inline-block mt-1 text-[10px] bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full border border-indigo-100 font-semibold">${item.kategori || 'Umum'}</span>
+                    </td>
+                    <td class="p-4 text-right font-bold text-slate-900 text-sm whitespace-nowrap">${Number(item.jumlah || 0).toLocaleString('id-ID')}</td>
+                    <td class="p-4 text-slate-500 max-w-xs break-words">${item.keterangan || "-"}</td>
+                    <td class="p-4 text-center whitespace-nowrap">
+                        <button onclick="deleteMasuk('${item.id}')" class="text-red-400 hover:text-red-600 p-2 rounded-lg hover:bg-red-50 transition-all" title="Hapus Data">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderBarangKeluarTable(filteredList) {
+            const listToRender = filteredList || dataKeluar.filter(item => item && item.tanggalKeluar && item.tanggalKeluar.startsWith(activeTahun));
+            filterBarangKeluarTable(listToRender);
+        }
+
+        function filterBarangKeluarTable(prefiltered) {
+            const query = document.getElementById('search-keluar').value.toLowerCase();
+            const tbody = document.getElementById('table-barang-keluar-body');
+            tbody.innerHTML = '';
+
+            const baseList = prefiltered || dataKeluar.filter(item => item && item.tanggalKeluar && item.tanggalKeluar.startsWith(activeTahun));
+
+            const searched = baseList.filter(item => 
+                (item.cabang && item.cabang.toLowerCase().includes(query)) || 
+                (item.keterangan && item.keterangan.toLowerCase().includes(query)) ||
+                (item.items && item.items.some(sub => sub.namaBarang && sub.namaBarang.toLowerCase().includes(query)))
+            );
+
+            if(searched.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">Tidak ada pengiriman keluar di periode ${activeTahun} yang cocok.</td></tr>`;
+                return;
+            }
+
+            searched.sort((a,b) => new Date(b.tanggalKeluar) - new Date(a.tanggalKeluar)).forEach((item, idx) => {
+                const colors = [
+                    "bg-indigo-50 text-indigo-700 border-indigo-100",
+                    "bg-emerald-50 text-emerald-700 border-emerald-100",
+                    "bg-amber-50 text-amber-700 border-amber-100",
+                    "bg-rose-50 text-rose-700 border-rose-100",
+                    "bg-cyan-50 text-cyan-700 border-cyan-100"
+                ];
+                let chosenColor = colors[idx % colors.length];
+
+                let totalQty = 0;
+                let itemsListHtml = "";
+                
+                if (item.items && Array.isArray(item.items)) {
+                    totalQty = item.items.reduce((sum, sub) => sum + Number(sub.jumlah || 0), 0);
+                    itemsListHtml = item.items.map(sub => `
+                        <div class="flex justify-between gap-4 text-xs">
+                            <span class="font-semibold text-slate-800">${sub.namaBarang}</span>
+                            <span class="font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded">${Number(sub.jumlah || 0).toLocaleString('id-ID')} Unit</span>
+                        </div>
+                    `).join('<div class="h-1 border-b border-slate-100/50 my-1"></div>');
+                } else {
+                    totalQty = Number(item.jumlah || 0);
+                    itemsListHtml = `
+                        <div class="flex justify-between gap-4 text-xs">
+                            <span class="font-semibold text-slate-800">${item.namaBarang || 'Barang Hilang'}</span>
+                            <span class="font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded">${totalQty.toLocaleString('id-ID')} Unit</span>
+                        </div>
+                    `;
+                }
+                
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition-colors";
+                tr.innerHTML = `
+                    <td class="p-4 font-semibold text-slate-700 whitespace-nowrap align-top">${formatDateId(item.tanggalKeluar)}</td>
+                    <td class="p-4 align-top max-w-sm">
+                        <div class="bg-slate-50/50 p-2.5 rounded-xl border border-slate-100 space-y-1">
+                            ${itemsListHtml}
+                        </div>
+                    </td>
+                    <td class="p-4 align-top">
+                        <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border ${chosenColor}">
+                            <i class="fa-solid fa-shop mr-1"></i> ${item.cabang}
+                        </span>
+                    </td>
+                    <td class="p-4 text-right font-bold text-slate-900 text-sm whitespace-nowrap align-top">${totalQty.toLocaleString('id-ID')}</td>
+                    <td class="p-4 text-slate-500 max-w-xs break-words align-top">${item.keterangan || "-"}</td>
+                    <td class="p-4 text-center whitespace-nowrap space-x-1 align-top">
+                        <button onclick="previewSuratJalan('${item.id}')" class="text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 p-2 rounded-lg transition-all" title="Cetak Surat Jalan">
+                            <i class="fa-solid fa-file-invoice text-base"></i>
+                        </button>
+                        <button onclick="deleteKeluar('${item.id}')" class="text-red-400 hover:text-red-600 p-2 rounded-lg hover:bg-red-50 transition-all" title="Batalkan Pengiriman">
+                            <i class="fa-solid fa-trash text-base"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderStokPusatTable(uniqueGoodsMap) {
+            const tbody = document.getElementById('table-stok-pusat-body');
+            tbody.innerHTML = '';
+
+            let itemKeys = Object.keys(uniqueGoodsMap);
+
+            if(itemKeys.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada barang terdaftar di pusat untuk periode ${activeTahun}.</td></tr>`;
+                return;
+            }
+
+            itemKeys.forEach(name => {
+                let item = uniqueGoodsMap[name];
+                
+                let badge = `<span class="px-2.5 py-1 text-[10px] font-bold rounded-full bg-green-50 text-green-700 border border-green-200 uppercase tracking-wider"><i class="fa-solid fa-circle-check mr-1"></i> Tersedia</span>`;
+                if (item.sisaStok <= 0) {
+                    badge = `<span class="px-2.5 py-1 text-[10px] font-bold rounded-full bg-red-50 text-red-700 border border-red-200 uppercase tracking-wider"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Habis</span>`;
+                } else if (item.sisaStok <= 10) {
+                    badge = `<span class="px-2.5 py-1 text-[10px] font-bold rounded-full bg-amber-50 text-amber-700 border border-amber-200 uppercase tracking-wider"><i class="fa-solid fa-clock mr-1"></i> Tipis</span>`;
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition-colors";
+                tr.innerHTML = `
+                    <td class="p-4 font-bold text-slate-900 text-sm">${item.namaBarang}</td>
+                    <td class="p-4"><span class="bg-slate-100 text-slate-600 px-2 py-1 rounded-md font-semibold text-[10px] uppercase tracking-wide">${item.kategori || 'Umum'}</span></td>
+                    <td class="p-4 text-right font-semibold text-slate-600">${(item.totalMasuk || 0).toLocaleString('id-ID')}</td>
+                    <td class="p-4 text-right font-semibold text-slate-600">${(item.totalKeluar || 0).toLocaleString('id-ID')}</td>
+                    <td class="p-4 text-right font-extrabold bg-indigo-50/20 text-indigo-900 text-sm">${(item.sisaStok || 0).toLocaleString('id-ID')}</td>
+                    <td class="p-4 text-center whitespace-nowrap">${badge}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderMemoList() {
+            const list = document.getElementById('memo-list');
+            list.innerHTML = '';
+
+            if (dataMemo.length === 0) {
+                list.innerHTML = `
+                    <div class="p-6 text-center bg-slate-50 border border-dashed border-slate-200 rounded-3xl text-slate-400">
+                        <i class="fa-solid fa-note-sticky text-3xl mb-2"></i>
+                        <p class="text-xs">Belum ada keterangan atau memo logistik tersimpan.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            dataMemo.forEach(memo => {
+                let priorityClass = "bg-blue-50 text-blue-700 border-blue-200";
+                if(memo.prioritas === "Sedang") priorityClass = "bg-amber-50 text-amber-700 border-amber-200";
+                if(memo.prioritas === "Penting") priorityClass = "bg-red-50 text-red-700 border-red-200 animate-pulse";
+
+                const div = document.createElement('div');
+                div.className = "p-4 bg-slate-50 border border-slate-100 rounded-2xl relative group hover:shadow-sm transition-shadow";
+                div.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-bold text-slate-800 text-sm">${memo.judul}</h4>
+                        <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${priorityClass}">
+                            ${memo.prioritas}
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 leading-relaxed pr-8">${memo.detail}</p>
+                    <div class="mt-3 flex items-center justify-between text-[10px] text-slate-400">
+                        <span><i class="fa-solid fa-clock mr-1"></i> Tanggal Catat: ${formatDateId(memo.tanggal)}</span>
+                        <button onclick="deleteMemo('${memo.id}')" class="text-slate-400 hover:text-red-500 font-semibold p-1 hover:bg-red-50 rounded transition-colors" title="Hapus Catatan">
+                            <i class="fa-solid fa-trash-can mr-1"></i> Hapus
+                        </button>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function saveBarangMasuk(e) {
+            e.preventDefault();
+            const dateVal = document.getElementById('in-tanggal').value;
+            const nameVal = document.getElementById('in-nama').value.trim();
+            const catVal = document.getElementById('in-kategori-select').value;
+            const qtyVal = Number(document.getElementById('in-jumlah').value);
+            const notesVal = document.getElementById('in-keterangan').value.trim();
+
+            if(!dateVal || !nameVal || !catVal || qtyVal <= 0) {
+                showToast("Data Tidak Valid", "Mohon isi formulir barang masuk dengan benar.", "error");
+                return;
+            }
+
+            const transactionYear = dateVal.split('-')[0];
+            if (transactionYear !== activeTahun) {
+                showToast("Peringatan Tahun", `Sistem mendeteksi Anda memasukkan tahun ${transactionYear}, sedangkan periode aktif saat ini adalah ${activeTahun}.`, "error");
+                return;
+            }
+
+            const newId = "M" + String(Date.now()).slice(-4);
+            dataMasuk.push({
+                id: newId,
+                tanggalMasuk: dateVal,
+                namaBarang: nameVal,
+                kategori: catVal,
+                jumlah: qtyVal,
+                keterangan: notesVal
+            });
+
+            saveAndSync();
+            showToast("Stok Disimpan", `Berhasil memasukkan ${qtyVal} unit ${nameVal} ke gudang pusat.`, "success");
+            
+            document.getElementById('in-nama').value = '';
+            document.getElementById('in-jumlah').value = '';
+            document.getElementById('in-keterangan').value = '';
+            
+            const todayLocal = new Date();
+            const tzOffset = todayLocal.getTimezoneOffset();
+            const adjustedDate = new Date(todayLocal.getTime() - (tzOffset * 60 * 1000));
+            const localFormattedDate = adjustedDate.toISOString().split('T')[0];
+            document.getElementById('in-tanggal').value = localFormattedDate;
+
+            recalculateAndRender();
+        }
+
+        function saveBarangKeluar(e) {
+            e.preventDefault();
+            const dateVal = document.getElementById('out-tanggal').value;
+            const branchVal = document.getElementById('out-cabang').value;
+            const notesVal = document.getElementById('out-keterangan').value.trim();
+
+            if (tempCart.length === 0) {
+                showToast("Daftar Antrean Kosong", "Silakan tambahkan minimal satu barang ke dalam draf pengiriman.", "error");
+                return;
+            }
+
+            if (!branchVal) {
+                showToast("Tidak Ada Cabang", "Silakan tambahkan cabang di menu Pengaturan terlebih dahulu.", "error");
+                return;
+            }
+
+            if(!dateVal) {
+                showToast("Formulir Kosong", "Pastikan tanggal keluar logistik telah terisi.", "error");
+                return;
+            }
+
+            const transactionYear = dateVal.split('-')[0];
+            if (transactionYear !== activeTahun) {
+                showToast("Peringatan Tahun", `Sistem mendeteksi Anda mengeluarkan barang di tahun ${transactionYear}, sedangkan periode aktif saat ini adalah ${activeTahun}.`, "error");
+                return;
+            }
+
+            const newId = "K" + String(Date.now()).slice(-4);
+            dataKeluar.push({
+                id: newId,
+                tanggalKeluar: dateVal,
+                cabang: branchVal,
+                keterangan: notesVal,
+                items: [...tempCart]
+            });
+
+            saveAndSync();
+            showToast("Pengiriman Berhasil", `Berhasil mengirim ${tempCart.length} jenis barang dalam 1 dokumen Surat Jalan ke Cabang ${branchVal}.`, "success");
+
+            tempCart = [];
+            renderTempCart();
+            document.getElementById('out-keterangan').value = '';
+            
+            const todayLocal = new Date();
+            const tzOffset = todayLocal.getTimezoneOffset();
+            const adjustedDate = new Date(todayLocal.getTime() - (tzOffset * 60 * 1000));
+            const localFormattedDate = adjustedDate.toISOString().split('T')[0];
+            document.getElementById('out-tanggal').value = localFormattedDate;
+
+            recalculateAndRender();
+        }
+
+        function saveMemo(e) {
+            e.preventDefault();
+            const titleVal = document.getElementById('memo-judul').value.trim();
+            const priorityVal = document.getElementById('memo-prioritas').value;
+            const detailVal = document.getElementById('memo-detail').value.trim();
+
+            if(!titleVal || !detailVal) {
+                showToast("Gagal Simpan", "Lengkapi judul dan isi catatan terlebih dahulu.", "error");
+                return;
+            }
+
+            const newId = "MEMO" + String(Date.now()).slice(-4);
+            const today = new Date().toISOString().split('T')[0];
+
+            dataMemo.push({
+                id: newId,
+                judul: titleVal,
+                prioritas: priorityVal,
+                detail: detailVal,
+                tanggal: today
+            });
+
+            saveAndSync();
+            showToast("Catatan Tersimpan", "Memo operasional berhasil diterbitkan.", "success");
+
+            document.getElementById('memo-judul').value = '';
+            document.getElementById('memo-detail').value = '';
+            document.getElementById('memo-prioritas').value = 'Normal';
+
+            recalculateAndRender();
+        }
+
+        function saveSettings(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('settings-app-name').value.trim();
+            const fontSelect = document.getElementById('settings-font-family').value;
+            const iconRadio = document.querySelector('input[name="settings-icon-option"]:checked');
+            
+            const themeSelect = document.getElementById('settings-app-theme').value;
+            const bannerUrlInput = document.getElementById('settings-banner-url').value.trim();
+            const iconUrlInput = document.getElementById('settings-icon-url').value.trim();
+
+            if (!nameInput) {
+                showToast("Pengaturan Gagal", "Nama logistik tidak boleh kosong.", "error");
+                return;
+            }
+
+            appSettings.appName = nameInput;
+            appSettings.fontFamily = fontSelect;
+            appSettings.appTheme = themeSelect;
+            appSettings.bannerUrl = bannerUrlInput;
+            appSettings.appIconUrl = iconUrlInput;
+            
+            if (iconRadio) appSettings.appIcon = iconRadio.value;
+
+            localStorage.setItem('logistic_custom_settings', JSON.stringify(appSettings));
+            applyInterfaceSettings();
+            
+            saveAndSync();
+            showToast("Setelan Disimpan", "Setelan kustomisasi antarmuka berhasil diterapkan & disimpan.", "success");
+            
+            recalculateAndRender();
+        }
+
+        function resetDefaultSettings() {
+            appSettings = {
+                appName: "LOGISTIK HUB PUSAT",
+                fontFamily: "Inter",
+                appIcon: "fa-boxes-stacked",
+                appTheme: "midnight-indigo",
+                bannerUrl: "",
+                appIconUrl: ""
+            };
+            localStorage.setItem('logistic_custom_settings', JSON.stringify(appSettings));
+            
+            listCabang = ["Kimaja", "Geleharun", "Thamrin"];
+            listTahun = ["2025", "2026", "2027"];
+            listKategori = ["Elektronik", "Mebel", "Peralatan", "Umum"];
+            activeTahun = "2026";
+            localStorage.setItem('logistic_active_year', "2026");
+
+            // Clear Sheets URL Connection
+            sheetAppUrl = "";
+            localStorage.removeItem('logistic_sheet_url');
+            document.getElementById('settings-sheet-url').value = "";
+            document.getElementById('btn-disconnect-sheets').classList.add('hidden');
+            updateSyncStatusUI('local');
+
+            applyInterfaceSettings();
+            repopulateYearSelectors();
+
+            saveAndSync();
+            showToast("Sistem Direset", "Kustomisasi dikembalikan ke pengaturan awal pabrikan.", "info");
+            recalculateAndRender();
+        }
+
+        function deleteMasuk(id) {
+            const targetedItem = dataMasuk.find(x => x && x.id === id);
+            if(targetedItem) {
+                const remainingMasuk = dataMasuk.filter(x => x && x.id !== id);
+                let checkMap = {};
+                remainingMasuk.filter(x => x && x.tanggalMasuk && x.tanggalMasuk.startsWith(activeTahun)).forEach(x => { 
+                    checkMap[x.namaBarang] = (checkMap[x.namaBarang] || 0) + Number(x.jumlah || 0); 
+                });
+                
+                let isInvalid = false;
+                dataKeluar.filter(x => x && x.tanggalKeluar && x.tanggalKeluar.startsWith(activeTahun)).forEach(x => {
+                    if (x.items && Array.isArray(x.items)) {
+                        x.items.forEach(sub => {
+                            const stockLeft = checkMap[sub.namaBarang] || 0;
+                            if(sub.namaBarang === targetedItem.namaBarang) {
+                                if (stockLeft < Number(sub.jumlah || 0)) {
+                                    isInvalid = true;
+                                } else {
+                                    checkMap[sub.namaBarang] -= Number(sub.jumlah || 0);
+                                }
+                            }
+                        });
+                    } else {
+                        const stockLeft = checkMap[x.namaBarang] || 0;
+                        if(x.namaBarang === targetedItem.namaBarang) {
+                            if (stockLeft < Number(x.jumlah || 0)) {
+                                isInvalid = true;
+                            } else {
+                                checkMap[x.namaBarang] -= Number(x.jumlah || 0);
+                            }
+                        }
+                    }
+                });
+
+                if(isInvalid) {
+                    showToast("Penghapusan Gagal", `Tidak bisa menghapus barang masuk karena sisa stok sudah digunakan pada pengiriman keluar.`, "error");
+                    return;
+                }
+            }
+
+            dataMasuk = dataMasuk.filter(item => item && item.id !== id);
+            saveAndSync();
+            showToast("Dihapus", "Data riwayat barang masuk telah dihapus.", "info");
+            recalculateAndRender();
+        }
+
+        function deleteKeluar(id) {
+            dataKeluar = dataKeluar.filter(item => item && item.id !== id);
+            saveAndSync();
+            showToast("Dibatalkan", "Pengiriman ke cabang telah dibatalkan & ditarik kembali ke pusat.", "info");
+            recalculateAndRender();
+        }
+
+        function deleteMemo(id) {
+            dataMemo = dataMemo.filter(item => item && item.id !== id);
+            saveAndSync();
+            showToast("Catatan Dihapus", "Memo dinonaktifkan.", "info");
+            recalculateAndRender();
+        }
+
+        function exportToCSV() {
+            let uniqueGoodsMap = {};
+            dataMasuk.filter(item => item && item.tanggalMasuk && item.tanggalMasuk.startsWith(activeTahun)).forEach(item => {
+                const name = item.namaBarang;
+                if(!uniqueGoodsMap[name]) {
+                    uniqueGoodsMap[name] = { namaBarang: name, kategori: item.kategori, totalMasuk: 0, totalKeluar: 0, sisaStok: 0 };
+                }
+                uniqueGoodsMap[name].totalMasuk += Number(item.jumlah || 0);
+            });
+            
+            dataKeluar.filter(item => item && item.tanggalKeluar && item.tanggalKeluar.startsWith(activeTahun)).forEach(item => {
+                if (item.items && Array.isArray(item.items)) {
+                    item.items.forEach(sub => {
+                        const name = sub.namaBarang;
+                        if(uniqueGoodsMap[name]) uniqueGoodsMap[name].totalKeluar += Number(sub.jumlah || 0);
+                    });
+                } else {
+                    const name = item.namaBarang;
+                    if(uniqueGoodsMap[name]) uniqueGoodsMap[name].totalKeluar += Number(item.jumlah || 0);
+                }
+            });
+
+            for(let key in uniqueGoodsMap) {
+                uniqueGoodsMap[key].sisaStok = (uniqueGoodsMap[key].totalMasuk || 0) - (uniqueGoodsMap[key].totalKeluar || 0);
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += `Laporan Stok Gudang Pusat - Periode Tahun ${activeTahun}\n`;
+            csvContent += "Nama Barang,Kategori,Total Masuk (Unit),Total Keluar (Unit),Sisa Stok Pusat\n";
+
+            for(let key in uniqueGoodsMap) {
+                let item = uniqueGoodsMap[key];
+                csvContent += `"${item.namaBarang}","${item.kategori || 'Umum'}",${item.totalMasuk},${item.totalKeluar},${item.sisaStok}\n`;
+            }
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Laporan_Stok_Pusat_Periode_${activeTahun}_${appSettings.appName.replace(/\s+/g, '_')}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("Ekspor Berhasil", "Berkas CSV telah terunduh ke perangkat Anda.", "success");
+        }
+
+        function formatDateId(dateString) {
+            if(!dateString || typeof dateString !== 'string') return '-';
+            const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ags", "Sep", "Okt", "Nov", "Des"];
+            const p = dateString.split('-');
+            if (p.length !== 3) return dateString;
+            return `${p[2]} ${months[parseInt(p[1]) - 1]} ${p[0]}`;
+        }
+
+        function previewSuratJalan(id) {
+            const item = dataKeluar.find(x => x.id === id);
+            if(!item) {
+                showToast("Kesalahan", "Data pengiriman barang tidak ditemukan.", "error");
+                return;
+            }
+            activePrintItemId = id;
+
+            const paper = document.getElementById('surat-jalan-paper');
+            
+            let tableRowsHtml = "";
+            let totalQtySum = 0;
+
+            if (item.items && Array.isArray(item.items)) {
+                item.items.forEach((sub, idx) => {
+                    totalQtySum += Number(sub.jumlah || 0);
+                    tableRowsHtml += `
+                        <tr class="border-b border-slate-200">
+                            <td class="p-3 border border-slate-300 text-center font-bold text-slate-700">${idx + 1}</td>
+                            <td class="p-3 border border-slate-300">
+                                <p class="font-extrabold text-slate-900 text-sm">${sub.namaBarang}</p>
+                            </td>
+                            <td class="p-3 border border-slate-300 text-right font-extrabold text-sm text-slate-950">${Number(sub.jumlah || 0).toLocaleString('id-ID')}</td>
+                            <td class="p-3 border border-slate-300 text-center text-slate-600 font-semibold">UNIT</td>
+                            <td class="p-3 border border-slate-300 text-slate-500 italic text-[11px]">${idx === 0 ? (item.keterangan || "Pengiriman multi-item.") : ""}</td>
+                        </tr>
+                    `;
+                });
+            } else {
+                totalQtySum = Number(item.jumlah || 0);
+                tableRowsHtml = `
+                    <tr class="border-b border-slate-200">
+                        <td class="p-3 border border-slate-300 text-center font-bold text-slate-700">1</td>
+                        <td class="p-3 border border-slate-300">
+                            <p class="font-extrabold text-slate-900 text-sm">${item.namaBarang || 'Barang Hilang'}</p>
+                        </td>
+                        <td class="p-3 border border-slate-300 text-right font-extrabold text-sm text-slate-950">${totalQtySum.toLocaleString('id-ID')}</td>
+                        <td class="p-3 border border-slate-300 text-center text-slate-600 font-semibold">UNIT</td>
+                        <td class="p-3 border border-slate-300 text-slate-500 italic max-w-xs break-words">${item.keterangan || "Tidak ada keterangan khusus."}</td>
+                    </tr>
+                `;
+            }
+
+            paper.innerHTML = `
+                <div class="border-b-4 border-double border-slate-900 pb-4 mb-6">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h2 class="text-xl font-extrabold text-slate-900 uppercase tracking-tight">${appSettings.appName}</h2>
+                            <p class="text-xs text-slate-500 mt-1 font-semibold">GUDANG UTAMA HUB LOGISTIK PUSAT</p>
+                            <p class="text-[10px] text-slate-400">Bandar Lampung, Indonesia | Sistem Pengiriman Berkas Terkomputerisasi</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="inline-block bg-slate-900 text-white text-[10px] font-extrabold px-3.5 py-1.5 rounded-md uppercase tracking-wider">
+                                SURAT JALAN (D/O)
+                            </span>
+                            <p class="text-xs font-bold text-slate-900 mt-3">Nomor: SJ/${item.id}/${activeTahun}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-8 mb-6 text-xs leading-relaxed">
+                    <div>
+                        <p class="text-slate-400 font-extrabold uppercase tracking-wider text-[9px] mb-1">Kepada Penerima Cabang:</p>
+                        <p class="font-extrabold text-slate-900 text-sm">CABANG ${item.cabang.toUpperCase()}</p>
+                        <p class="text-slate-500">Alokasi Wilayah Distribusi Resmi</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-slate-400 font-extrabold uppercase tracking-wider text-[9px] mb-1">Tanggal & Waktu Log:</p>
+                        <p class="font-extrabold text-slate-900 text-sm">${formatDateId(item.tanggalKeluar)}</p>
+                        <p class="text-slate-500">Status Muatan: <span class="text-emerald-600 font-bold">Siap Kirim (In-Transit)</span></p>
+                    </div>
+                </div>
+
+                <table class="w-full text-left border-collapse border border-slate-300 mb-4 text-xs">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 font-bold uppercase tracking-wider text-[9px] border-b border-slate-300">
+                            <th class="p-3 border border-slate-300 w-12 text-center">No</th>
+                            <th class="p-3 border border-slate-300">Deskripsi Barang / Item SKU</th>
+                            <th class="p-3 border border-slate-300 text-right w-24">Kuantitas</th>
+                            <th class="p-3 border border-slate-300 w-24 text-center">Satuan</th>
+                            <th class="p-3 border border-slate-300">Keterangan Khusus</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${tableRowsHtml}
+                        <tr class="bg-slate-50 font-bold">
+                            <td colspan="2" class="p-3 border border-slate-300 text-right uppercase tracking-wider text-[10px]">Total Muatan Keseluruhan:</td>
+                            <td class="p-3 border border-slate-300 text-right text-sm text-slate-950">${totalQtySum.toLocaleString('id-ID')}</td>
+                            <td class="p-3 border border-slate-300 text-center">UNIT</td>
+                            <td class="p-3 border border-slate-300 text-slate-400 italic text-[10px]">(Total Item Terkonsolidasi)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="mb-8 p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600 flex gap-2">
+                    <i class="fa-solid fa-circle-exclamation text-amber-500 text-base mt-0.5"></i>
+                    <div>
+                        <p class="font-bold text-slate-800">Petunjuk Kurir & Staf Cabang:</p>
+                        <p class="mt-0.5 leading-relaxed">Harap lakukan pencocokan fisik barang di atas sebelum menandatangani surat serah terima ini. Dokumen ini wajib dicetak rangkap untuk arsip Sopir, Pusat, dan Cabang Penerima.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4 text-center text-xs mt-12">
+                    <div>
+                        <p class="text-slate-500 mb-16 font-medium">Yang Menyerahkan (Pusat),</p>
+                        <div class="w-32 border-b border-slate-800 mx-auto"></div>
+                        <p class="font-bold text-slate-800 mt-1">Staf Logistik Pusat</p>
+                    </div>
+                    <div>
+                        <p class="text-slate-500 mb-16 font-medium">Kurir Pengantar,</p>
+                        <div class="w-32 border-b border-slate-800 mx-auto"></div>
+                        <p class="font-bold text-slate-800 mt-1">Sopir / Ekspedisi</p>
+                    </div>
+                    <div>
+                        <p class="text-slate-500 mb-16 font-medium">Diterima Oleh (Cabang),</p>
+                        <div class="w-32 border-b border-slate-800 mx-auto"></div>
+                        <p class="font-bold text-slate-800 mt-1">Cabang ${item.cabang}</p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('modal-surat-jalan').classList.remove('hidden');
+        }
+
+        function closeSuratJalanModal() {
+            document.getElementById('modal-surat-jalan').classList.add('hidden');
+            activePrintItemId = null;
+        }
+
+        function triggerPrintSuratJalan() {
+            window.print();
+        }
+
+        function drawBranchChart(allocations) {
+            const canvasEl = document.getElementById('distributionChart');
+            if (!canvasEl) return;
+            const ctx = canvasEl.getContext('2d');
+            
+            if (distributionChartInstance) {
+                distributionChartInstance.destroy();
+            }
+
+            const placeholderEl = document.getElementById('chart-placeholder');
+            const totalAllocated = Object.values(allocations).reduce((sum, val) => sum + (val || 0), 0);
+
+            if (listCabang.length === 0 || totalAllocated === 0) {
+                if (placeholderEl) placeholderEl.classList.remove('hidden');
+                return;
+            } else {
+                if (placeholderEl) placeholderEl.classList.add('hidden');
+            }
+
+            const branchLabels = listCabang.map(c => `Cabang ${c}`);
+            const branchValues = listCabang.map(c => allocations[c] || 0);
+
+            const colors = [
+                'rgba(99, 102, 241, 0.85)',
+                'rgba(16, 185, 129, 0.85)',
+                'rgba(245, 158, 11, 0.85)',
+                'rgba(244, 63, 94, 0.85)',
+                'rgba(6, 182, 212, 0.85)',
+                'rgba(147, 51, 234, 0.85)',
+                'rgba(236, 72, 153, 0.85)'
+            ];
+
+            const borders = colors.map(color => color.replace('0.85', '1'));
+
+            distributionChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: branchLabels,
+                    datasets: [{
+                        label: 'Barang Didistribusikan (Unit)',
+                        data: branchValues,
+                        backgroundColor: colors.slice(0, listCabang.length),
+                        borderColor: borders.slice(0, listCabang.length),
+                        borderWidth: 2,
+                        hoverOffset: 12
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 10,
+                                padding: 10,
+                                font: {
+                                    family: `"${appSettings.fontFamily}", sans-serif`,
+                                    size: 10,
+                                    weight: '500'
+                                },
+                                color: '#475569'
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            padding: 12,
+                            titleFont: { family: `"${appSettings.fontFamily}", sans-serif`, size: 12, weight: 'bold' },
+                            bodyFont: { family: `"${appSettings.fontFamily}", sans-serif`, size: 12 },
+                            cornerRadius: 12,
+                            displayColors: true
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+    </script>
+</body>
+</html>
